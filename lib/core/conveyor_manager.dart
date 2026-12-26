@@ -8,6 +8,7 @@ class ConveyorManager {
   final Map<String, GridCell> _cells = {};
   final Map<String, Direction> switchDirs = {};
   final Map<String, GridCell> _portalOuts = {};
+  final Set<String> brokenTiles = {};
 
   ConveyorManager(LevelData level)
       : cols = level.cols,
@@ -29,6 +30,8 @@ class ConveyorManager {
 
   bool isInBounds(int x, int y) => x >= 0 && y >= 0 && x < cols && y < rows;
 
+  bool isBroken(int x, int y) => brokenTiles.contains(key(x, y));
+
   GridCell? cellAt(int x, int y) => _cells[key(x, y)];
 
   Iterable<GridCell> get allCells => _cells.values;
@@ -42,11 +45,25 @@ class ConveyorManager {
   GridCell? portalExitFor(String? portalId) =>
       portalId != null ? _portalOuts[portalId] : null;
 
-  Direction? directionAt(int x, int y) {
+  bool isCellOpen(int x, int y) {
+    final c = cellAt(x, y);
+    if (c == null || !c.isWalkable) return false;
+    return !isBroken(x, y);
+  }
+
+  Direction? directionAt(int x, int y, {BallColor? ballColor}) {
     final cell = cellAt(x, y);
-    if (cell == null || !cell.isWalkable) return null;
+    if (cell == null || !cell.isWalkable || isBroken(x, y)) return null;
     if (cell.type == CellType.switchTile) {
       return switchDirs[cell.coordKey] ?? cell.dir;
+    }
+    if (cell.type == CellType.filter &&
+        ballColor != null &&
+        cell.paintColor != null) {
+      if (ballColor == cell.paintColor || ballColor == BallColor.rainbow) {
+        return cell.dir;
+      }
+      return cell.altDir ?? cell.dir;
     }
     if (cell.type == CellType.exit) return null;
     return cell.dir;
@@ -60,16 +77,13 @@ class ConveyorManager {
     for (final d in candidates) {
       final nx = cell.x + d.dx;
       final ny = cell.y + d.dy;
-      final target = cellAt(nx, ny);
-      if (isInBounds(nx, ny) && target != null && target.isWalkable) {
+      if (isInBounds(nx, ny) && isCellOpen(nx, ny)) {
         valid.add(d);
       }
     }
     return valid;
   }
 
-  /// Rotates a switch to its next valid direction.
-  /// Returns true if the direction actually changed.
   bool rotateSwitch(int x, int y) {
     final cell = cellAt(x, y);
     if (cell == null || cell.type != CellType.switchTile) return false;
@@ -80,6 +94,15 @@ class ConveyorManager {
     final next = valid[(idx + 1) % valid.length];
     switchDirs[cell.coordKey] = next;
     return next != current;
+  }
+
+  /// Rotates EVERY switch on the board by 1 step (triggered by Swapper Gate).
+  int swapAllSwitches() {
+    int count = 0;
+    for (final sw in switchCells) {
+      if (rotateSwitch(sw.x, sw.y)) count++;
+    }
+    return count;
   }
 
   void restoreSwitchDirs(Map<String, Direction> saved) {
@@ -94,22 +117,20 @@ class ConveyorManager {
   Map<String, Direction> snapshotSwitchDirs() =>
       Map<String, Direction>.from(switchDirs);
 
-  (int, int)? nextCell(int x, int y) {
+  (int, int)? nextCell(int x, int y, {BallColor? ballColor}) {
     final cell = cellAt(x, y);
-    if (cell == null || !cell.isWalkable) return null;
-    // Teleporter input warps directly to its paired exit portal
+    if (cell == null || !cell.isWalkable || isBroken(x, y)) return null;
     if (cell.type == CellType.portal && !cell.isPortalOut) {
       final out = portalExitFor(cell.portalId);
       if (out != null) return (out.x, out.y);
       return null;
     }
-    final dir = directionAt(x, y);
+    final dir = directionAt(x, y, ballColor: ballColor);
     if (dir == null) return null;
     final nx = x + dir.dx;
     final ny = y + dir.dy;
     if (!isInBounds(nx, ny)) return null;
-    final target = cellAt(nx, ny);
-    if (target == null || !target.isWalkable) return null;
+    if (!isCellOpen(nx, ny)) return null;
     return (nx, ny);
   }
 }

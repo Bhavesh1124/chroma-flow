@@ -76,6 +76,7 @@ class DailyPuzzleGenerator {
                 portalId: c.portalId,
                 isPortalOut: c.isPortalOut,
                 label: c.label,
+                altDir: c.altDir,
               ))
           .toList(),
       initialBalls: template.initialBalls

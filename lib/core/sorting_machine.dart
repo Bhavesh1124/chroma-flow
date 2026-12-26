@@ -11,11 +11,11 @@ class SortingMachine {
   late List<Ball> balls;
   late List<ContainerBin> containers;
   int moves = 0;
+  int mistakes = 0;
   int comboCount = 0;
   final Set<int> _reportedRejectIds = {};
-
-  /// Buffer cells that currently have a ball explicitly released by the player.
   final Set<String> _releasedBuffers = {};
+  final Set<String> collectedKeys = {};
 
   SortingMachine(this.level) {
     reset();
@@ -26,9 +26,11 @@ class SortingMachine {
     balls = level.initialBalls.map((b) => b.clone()).toList();
     containers = level.containers.map((c) => c.clone()).toList();
     moves = 0;
+    mistakes = 0;
     comboCount = 0;
     _reportedRejectIds.clear();
     _releasedBuffers.clear();
+    collectedKeys.clear();
   }
 
   GameSnapshot takeSnapshot() => GameSnapshot(
@@ -39,13 +41,23 @@ class SortingMachine {
         switchDirs: conveyor.snapshotSwitchDirs(),
         containers: containers.map((c) => c.clone()).toList(),
         moves: moves,
+        mistakes: mistakes,
+        brokenTiles: Set<String>.from(conveyor.brokenTiles),
+        collectedKeys: Set<String>.from(collectedKeys),
       );
 
   void restoreSnapshot(GameSnapshot snap) {
     balls = snap.balls.map((b) => b.clone()).toList();
     containers = snap.containers.map((c) => c.clone()).toList();
     conveyor.restoreSwitchDirs(snap.switchDirs);
+    conveyor.brokenTiles
+      ..clear()
+      ..addAll(snap.brokenTiles);
+    collectedKeys
+      ..clear()
+      ..addAll(snap.collectedKeys);
     moves = snap.moves;
+    mistakes = snap.mistakes;
     _reportedRejectIds.clear();
     _releasedBuffers.clear();
   }
@@ -66,18 +78,6 @@ class SortingMachine {
 
   double get progress => totalBalls == 0 ? 1.0 : sortedCount / totalBalls;
 
-  int get occupiedBuffers {
-    int count = 0;
-    for (final cell in conveyor.bufferCells) {
-      if (balls.any((b) => !b.sorted && b.x == cell.x && b.y == cell.y)) {
-        count++;
-      }
-    }
-    return count;
-  }
-
-  int get totalBuffers => conveyor.bufferCells.length;
-
   Ball? ballAt(int x, int y) {
     for (final b in balls) {
       if (!b.sorted && b.x == x && b.y == y) return b;
@@ -85,8 +85,6 @@ class SortingMachine {
     return null;
   }
 
-  /// Player action: taps a switch tile to cycle its direction.
-  /// Returns true if the switch rotated (counts as 1 valid move).
   bool tapSwitch(int x, int y, {bool countMove = true}) {
     final rotated = conveyor.rotateSwitch(x, y);
     if (rotated) {
@@ -96,14 +94,12 @@ class SortingMachine {
     return rotated;
   }
 
-  /// Player action: taps an occupied Buffer Bay (or spawn gate) to release its ball.
-  /// Returns true if a ball was released (counts as 1 valid move).
   bool tapBuffer(int x, int y, {bool countMove = true}) {
     final cell = conveyor.cellAt(x, y);
     if (cell == null || cell.type != CellType.buffer) return false;
     final b = ballAt(x, y);
     if (b == null || b.isFrozen) return false;
-    final next = conveyor.nextCell(x, y);
+    final next = conveyor.nextCell(x, y, ballColor: b.color);
     if (next == null) return false;
     if (ballAt(next.$1, next.$2) != null) return false;
 
@@ -113,13 +109,9 @@ class SortingMachine {
     return true;
   }
 
-  /// Advances the sorting simulation by one discrete grid tick.
-  /// Handles conveyors, switches, Paint Gates, Teleporter Portals,
-  /// Buffer Bays, Locked Containers, Frozen Balls, and Rainbow Wildcards.
   List<SimulationEvent> step() {
     final events = <SimulationEvent>[];
 
-    // Reset per-tick visual flags and record previous coordinates
     for (final ball in balls) {
       ball.prevX = ball.x;
       ball.prevY = ball.y;
@@ -130,7 +122,7 @@ class SortingMachine {
 
     if (isWon) return events;
 
-    // 1. Check balls currently standing on exit cells
+    // 1. Exit checks
     for (final ball in balls) {
       if (ball.sorted) continue;
       final cell = conveyor.cellAt(ball.x, ball.y);
@@ -144,7 +136,7 @@ class SortingMachine {
       return events;
     }
 
-    // 2. Move active, unfrozen balls along conveyors/switches/painters/portals
+    // 2. Movement loop
     final occupied = <String, int>{};
     for (final b in balls) {
       if (!b.sorted) {
@@ -163,13 +155,12 @@ class SortingMachine {
         final currentCell = conveyor.cellAt(ball.x, ball.y);
         if (currentCell == null) continue;
 
-        // Buffer bay holds ball until player explicitly taps to release it!
         if (currentCell.type == CellType.buffer &&
             !_releasedBuffers.contains(currentCell.coordKey)) {
           continue;
         }
 
-        final next = conveyor.nextCell(ball.x, ball.y);
+        final next = conveyor.nextCell(ball.x, ball.y, ballColor: ball.color);
         if (next == null) continue;
         final (nx, ny) = next;
         final nextKey = ConveyorManager.key(nx, ny);
@@ -177,11 +168,10 @@ class SortingMachine {
         if (occupied.containsKey(nextKey)) continue;
 
         final targetCell = conveyor.cellAt(nx, ny);
-        if (targetCell == null || !targetCell.isWalkable) continue;
+        if (targetCell == null || !conveyor.isCellOpen(nx, ny)) continue;
 
-        // Smart switch safety: only block direct dead-end wrong/full/locked exits.
-        // Painter gates, portals, buffer bays, and downstream switches are ALWAYS enterable
-        // so players must THINK about color painting, teleporting, and buffering!
+        // Smart switch check allowing routing through Painters, Portals, Buffers,
+        // Keys, Fragile Glass, Filters, Swappers, and downstream switches.
         if (currentCell.type == CellType.switchTile) {
           if (!_branchCanAccept(
             nx,
@@ -191,6 +181,7 @@ class SortingMachine {
           )) {
             ball.rejectPulse = true;
             if (_reportedRejectIds.add(ball.id)) {
+              mistakes++;
               events.add(SimulationEvent(
                 type: SimulationEventType.ballRejected,
                 x: nx,
@@ -202,12 +193,12 @@ class SortingMachine {
           }
         }
 
-        // Prevent direct collision into wrong/full/locked exit cell
         if (targetCell.type == CellType.exit) {
           final bin = containerById(targetCell.containerId);
           if (bin == null || !bin.accepts(ball.color)) {
             ball.rejectPulse = true;
             if (_reportedRejectIds.add(ball.id)) {
+              mistakes++;
               events.add(SimulationEvent(
                 type: SimulationEventType.ballRejected,
                 x: nx,
@@ -220,10 +211,20 @@ class SortingMachine {
           }
         }
 
-        // Advance ball
         final oldKey = ConveyorManager.key(ball.x, ball.y);
         occupied.remove(oldKey);
         _releasedBuffers.remove(oldKey);
+
+        // Fragile Glass breaks when a ball LEAVES it!
+        if (currentCell.type == CellType.fragile) {
+          conveyor.brokenTiles.add(oldKey);
+          events.add(SimulationEvent(
+            type: SimulationEventType.tileBroken,
+            x: currentCell.x,
+            y: currentCell.y,
+          ));
+        }
+
         final wasPortal =
             currentCell.type == CellType.portal && !currentCell.isPortalOut;
         ball.x = nx;
@@ -252,7 +253,7 @@ class SortingMachine {
           ));
         }
 
-        // Paint Gate transforms non-rainbow ball color!
+        // Paint Gate
         if (targetCell.type == CellType.painter &&
             targetCell.paintColor != null &&
             !ball.isRainbow &&
@@ -267,7 +268,36 @@ class SortingMachine {
           ));
         }
 
-        // Buffer Bay parked notification
+        // Golden Key Valve — unlocks ALL locked containers!
+        if (targetCell.type == CellType.keyTile &&
+            collectedKeys.add(targetCell.coordKey)) {
+          events.add(SimulationEvent(
+            type: SimulationEventType.keyCollected,
+            x: nx,
+            y: ny,
+          ));
+          for (final bin in containers) {
+            if (bin.isLocked) {
+              bin.lockedByColor = null;
+              events.add(SimulationEvent(
+                type: SimulationEventType.containerUnlocked,
+                color: bin.color,
+                containerId: bin.id,
+              ));
+            }
+          }
+        }
+
+        // Swapper Gate — auto-flips every switch on the board!
+        if (targetCell.type == CellType.swapper) {
+          conveyor.swapAllSwitches();
+          events.add(SimulationEvent(
+            type: SimulationEventType.switchesSwapped,
+            x: nx,
+            y: ny,
+          ));
+        }
+
         if (targetCell.type == CellType.buffer) {
           events.add(SimulationEvent(
             type: SimulationEventType.ballParked,
@@ -279,7 +309,7 @@ class SortingMachine {
       }
     }
 
-    // 3. Accept any ball that just landed on a valid exit cell
+    // 3. Accept balls on exit cells
     for (final ball in balls) {
       if (ball.sorted) continue;
       final cell = conveyor.cellAt(ball.x, ball.y);
@@ -347,6 +377,7 @@ class SortingMachine {
     } else {
       ball.rejectPulse = true;
       if (_reportedRejectIds.add(ball.id)) {
+        mistakes++;
         events.add(SimulationEvent(
           type: SimulationEventType.ballRejected,
           x: ball.x,
@@ -358,8 +389,7 @@ class SortingMachine {
     }
   }
 
-  /// Runs ticks until no ball moves, paints, teleports, or enters a container.
-  List<SimulationEvent> settle({int maxSteps = 50}) {
+  List<SimulationEvent> settle({int maxSteps = 55}) {
     final allEvents = <SimulationEvent>[];
     for (int i = 0; i < maxSteps; i++) {
       final ev = step();
@@ -370,6 +400,9 @@ class SortingMachine {
           e.type == SimulationEventType.ballEntered ||
           e.type == SimulationEventType.ballPainted ||
           e.type == SimulationEventType.ballTeleported ||
+          e.type == SimulationEventType.tileBroken ||
+          e.type == SimulationEventType.keyCollected ||
+          e.type == SimulationEventType.switchesSwapped ||
           e.type == SimulationEventType.containerUnlocked ||
           e.type == SimulationEventType.ballThawed);
       if (!changed) break;
@@ -377,9 +410,6 @@ class SortingMachine {
     return allEvents;
   }
 
-  /// Smart branch check allowing routing through Painters (with simulated color),
-  /// Portals, Buffer Bays (if empty), and downstream switches.
-  /// Only prevents a ball from blindly entering a dead-end wrong/full/locked exit.
   bool _branchCanAccept(
     int x,
     int y,
@@ -397,15 +427,22 @@ class SortingMachine {
       if (!localVisited.add(ck)) return false;
 
       final c = conveyor.cellAt(cx, cy);
-      if (c == null || !c.isWalkable) return false;
+      if (c == null || !conveyor.isCellOpen(cx, cy)) return false;
 
-      // Buffer bay accepts entry as long as it is empty!
+      // Buffer bay accepts entry as long as it is empty
       if (c.type == CellType.buffer) {
         return ballAt(cx, cy) == null;
       }
 
-      // Painter changes simulated ball color for downstream check!
-      // Prevent over-painting more balls of paintColor than remaining bin capacity.
+      // Golden Key & Swapper lanes are always strategically enterable
+      if (c.type == CellType.keyTile && !collectedKeys.contains(ck)) {
+        return true;
+      }
+      if (c.type == CellType.swapper) {
+        return true;
+      }
+
+      // Painter budget check
       if (c.type == CellType.painter &&
           c.paintColor != null &&
           simulatedColor != BallColor.rainbow) {
@@ -446,7 +483,7 @@ class SortingMachine {
         return false;
       }
 
-      final next = conveyor.nextCell(cx, cy);
+      final next = conveyor.nextCell(cx, cy, ballColor: simulatedColor);
       if (next == null) return false;
       cx = next.$1;
       cy = next.$2;

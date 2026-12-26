@@ -300,6 +300,102 @@ class BoardPainter extends CustomPainter {
         }
         return;
 
+      case CellType.fragile:
+        final broken = machine.conveyor.isBroken(cell.x, cell.y);
+        if (broken) {
+          canvas.drawRRect(rr, Paint()..color = theme.obstacleFill.withValues(alpha: 0.7));
+          _drawText(canvas, '✕', inner.center, cs * 0.28, theme.secondaryText);
+          return;
+        }
+        canvas.drawRRect(rr, Paint()..color = const Color(0xFFE0F7FA));
+        canvas.drawRRect(
+          rr,
+          Paint()
+            ..color = const Color(0xFF4DD0E1)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.0,
+        );
+        // Crack lines
+        final crack = Paint()
+          ..color = const Color(0xFF00ACC1)
+          ..strokeWidth = 1.6;
+        canvas.drawLine(inner.center + Offset(-cs * 0.22, -cs * 0.15), inner.center + Offset(0, cs * 0.04), crack);
+        canvas.drawLine(inner.center + Offset(0, cs * 0.04), inner.center + Offset(cs * 0.20, -cs * 0.12), crack);
+        canvas.drawLine(inner.center + Offset(0, cs * 0.04), inner.center + Offset(cs * 0.08, cs * 0.22), crack);
+        _drawArrow(canvas, inner.center, cell.dir, cs * 0.18, const Color(0xFF00838F), 2.0);
+        return;
+
+      case CellType.keyTile:
+        final collected = machine.collectedKeys.contains(cell.coordKey);
+        canvas.drawRRect(
+          rr,
+          Paint()
+            ..color = collected
+                ? theme.trackBase
+                : ThemeManager.yellow.withValues(alpha: 0.26),
+        );
+        canvas.drawRRect(
+          rr,
+          Paint()
+            ..color = collected ? theme.trackRail : const Color(0xFFD99A16)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.2,
+        );
+        if (!collected) {
+          _drawText(canvas, '🔑', inner.center, cs * 0.30, Colors.white);
+        } else {
+          _drawArrow(canvas, inner.center, cell.dir, cs * 0.20, theme.trackArrow, 2.0);
+        }
+        return;
+
+      case CellType.filter:
+        final fCol = cell.paintColor != null
+            ? theme.colorFor(cell.paintColor!)
+            : ThemeManager.blue;
+        canvas.drawRRect(rr, Paint()..color = fCol.withValues(alpha: 0.18));
+        canvas.drawRRect(
+          rr,
+          Paint()
+            ..color = fCol
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.5,
+        );
+        // Primary match arrow (colored) + alt divert arrow (muted)
+        _drawArrow(
+          canvas,
+          inner.center + Offset(cell.dir.dx * cs * 0.12, cell.dir.dy * cs * 0.12),
+          cell.dir,
+          cs * 0.20,
+          fCol,
+          2.8,
+        );
+        if (cell.altDir != null) {
+          _drawArrow(
+            canvas,
+            inner.center + Offset(cell.altDir!.dx * cs * 0.18, cell.altDir!.dy * cs * 0.18),
+            cell.altDir!,
+            cs * 0.14,
+            theme.secondaryText,
+            2.0,
+          );
+        }
+        return;
+
+      case CellType.swapper:
+        canvas.drawRRect(
+          rr,
+          Paint()..color = ThemeManager.coral.withValues(alpha: 0.18),
+        );
+        canvas.drawRRect(
+          rr,
+          Paint()
+            ..color = ThemeManager.coral
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2.4,
+        );
+        _drawText(canvas, '⇄', inner.center, cs * 0.34, ThemeManager.coral);
+        return;
+
       case CellType.exit:
         final ContainerBin? bin = machine.containerById(cell.containerId);
         final binColor = bin != null ? theme.colorFor(bin.color) : theme.trackRail;

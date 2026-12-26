@@ -43,6 +43,8 @@ class GameManager extends ChangeNotifier {
   bool lastLevelAwardedHint = false;
   int winStreak = 0;
   int _lastRejectTimestamp = 0;
+  FlowSpeed flowSpeed = FlowSpeed.normal;
+  String? failReason;
 
   /// Active visual burst rings (paint splash, portal warp, bin full, switch tap).
   final List<BoardBurst> bursts = [];
@@ -68,6 +70,57 @@ class GameManager extends ChangeNotifier {
   int get hintsRemaining => saveManager.data.hintsRemaining;
   int get totalStars => saveManager.data.totalStars;
   bool get hasResumableLevel => saveManager.data.activeSnapshot != null;
+
+  ChallengeMode get challengeMode =>
+      ChallengeMode.fromKey(saveManager.data.challengeMode);
+
+  int? get moveLimit {
+    final m = machine;
+    if (m == null) return null;
+    switch (challengeMode) {
+      case ChallengeMode.normal:
+        return null;
+      case ChallengeMode.hard:
+        return m.level.targetMoves + 3;
+      case ChallengeMode.expert:
+        return m.level.targetMoves + 1;
+    }
+  }
+
+  int? get maxMistakes =>
+      challengeMode == ChallengeMode.expert ? 3 : null;
+
+  int? get movesRemaining {
+    final lim = moveLimit;
+    final m = machine;
+    if (lim == null || m == null) return null;
+    return (lim - m.moves).clamp(0, lim);
+  }
+
+  void cycleChallengeMode() {
+    const order = ChallengeMode.values;
+    final next = order[(challengeMode.index + 1) % order.length];
+    saveManager.data.challengeMode = next.name;
+    audioManager.playTap();
+    saveManager.save();
+    notifyListeners();
+  }
+
+  void cycleFlowSpeed() {
+    const order = FlowSpeed.values;
+    flowSpeed = order[(flowSpeed.index + 1) % order.length];
+    audioManager.playTap();
+    if (phase == GamePhase.playing) {
+      _startTimer();
+    }
+    notifyListeners();
+  }
+
+  void stepOnce() {
+    if (phase != GamePhase.playing) return;
+    audioManager.playTap();
+    _runTick();
+  }
 
   String get lastRankTitle {
     if (lastStarsEarned >= 3) return 'PERFECT FLOW!';
@@ -158,7 +211,9 @@ class GameManager extends ChangeNotifier {
 
   void _startTimer() {
     _stopTimer();
-    final stepMs = saveManager.data.reducedAnimations ? 240 : 280;
+    if (flowSpeed == FlowSpeed.step) return;
+    final stepMs =
+        saveManager.data.reducedAnimations ? 240 : flowSpeed.tickMs;
     _tickTimer = Timer.periodic(Duration(milliseconds: stepMs), (_) {
       if (phase != GamePhase.playing || machine == null) return;
       _runTick();
@@ -214,6 +269,24 @@ class GameManager extends ChangeNotifier {
           audioManager.playTap();
           shouldPersist = true;
           break;
+        case SimulationEventType.tileBroken:
+          _addBurst(ev.x, ev.y, BallColor.blue);
+          audioManager.playError();
+          statusBanner = 'Glass Shattered!';
+          shouldPersist = true;
+          break;
+        case SimulationEventType.keyCollected:
+          _addBurst(ev.x, ev.y, BallColor.yellow);
+          audioManager.playStarReward();
+          statusBanner = '🔑 Golden Key! All bins unlocked!';
+          shouldPersist = true;
+          break;
+        case SimulationEventType.switchesSwapped:
+          _addBurst(ev.x, ev.y, BallColor.coral);
+          audioManager.playSwitch();
+          statusBanner = '⇄ Swapper flipped all switches!';
+          shouldPersist = true;
+          break;
         case SimulationEventType.containerFull:
           pulseContainerId = ev.containerId;
           _addBurst(ev.x, ev.y, ev.color);
@@ -237,9 +310,22 @@ class GameManager extends ChangeNotifier {
             _lastRejectTimestamp = now;
             audioManager.playError();
           }
+          final maxM = maxMistakes;
+          if (maxM != null && m.mistakes >= maxM) {
+            failReason = 'Too many mistakes ($maxM/$maxM)!';
+            phase = GamePhase.failed;
+            _stopTimer();
+            notifyListeners();
+            return;
+          }
           break;
         case SimulationEventType.levelJammed:
           phase = GamePhase.jammed;
+          audioManager.playError();
+          break;
+        case SimulationEventType.levelFailed:
+          phase = GamePhase.failed;
+          _stopTimer();
           audioManager.playError();
           break;
         case SimulationEventType.levelWon:
@@ -278,7 +364,8 @@ class GameManager extends ChangeNotifier {
       statusBanner = null;
       _addBurst(x, y, m.ballAt(x, y)?.color ?? BallColor.mint);
       audioManager.playSwitch();
-      _runTick();
+      _checkMoveLimit();
+      if (phase == GamePhase.playing) _runTick();
       _persistSnapshot();
       notifyListeners();
       return;
@@ -300,22 +387,41 @@ class GameManager extends ChangeNotifier {
     statusBanner = null;
     _addBurst(x, y, BallColor.blue);
     audioManager.playSwitch();
-    _runTick();
+    _checkMoveLimit();
+    if (phase == GamePhase.playing) _runTick();
     _persistSnapshot();
     notifyListeners();
+  }
+
+  void _checkMoveLimit() {
+    final lim = moveLimit;
+    final m = machine;
+    if (lim == null || m == null) return;
+    if (m.moves > lim) {
+      failReason = 'Out of moves ($lim limit in ${challengeMode.label} mode)!';
+      phase = GamePhase.failed;
+      _stopTimer();
+      audioManager.playError();
+    }
   }
 
   void undo() {
     final m = machine;
     if (m == null || _undoStack.isEmpty) return;
-    if (phase != GamePhase.playing && phase != GamePhase.jammed) return;
+    if (phase != GamePhase.playing &&
+        phase != GamePhase.jammed &&
+        phase != GamePhase.failed) {
+      return;
+    }
     final prev = _undoStack.removeLast();
     m.restoreSnapshot(prev);
     phase = GamePhase.playing;
+    failReason = null;
     activeHint = null;
     statusBanner = 'Undid last move';
     tickVersion++;
     audioManager.playTap();
+    _startTimer();
     _persistSnapshot();
     notifyListeners();
   }

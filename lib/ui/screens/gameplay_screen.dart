@@ -142,10 +142,10 @@ class _GameplayScreenState extends State<GameplayScreen>
 
                     const SizedBox(height: 12),
 
-                    // STATUS AREA (Moves, Target, Progress)
+                    // STATUS AREA (Moves, Target, Mistakes/Speed, Progress)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 11),
+                          horizontal: 14, vertical: 10),
                       decoration: BoxDecoration(
                         color: t.surface,
                         borderRadius: BorderRadius.circular(20),
@@ -156,7 +156,17 @@ class _GameplayScreenState extends State<GameplayScreen>
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              _hudStat('MOVES', '${m.moves}', t),
+                              _hudStat(
+                                gm.movesRemaining != null ? 'LEFT' : 'MOVES',
+                                gm.movesRemaining != null
+                                    ? '${gm.movesRemaining}'
+                                    : '${m.moves}',
+                                t,
+                                accent: (gm.movesRemaining != null &&
+                                        gm.movesRemaining! <= 2)
+                                    ? ThemeManager.coral
+                                    : null,
+                              ),
                               _hudStat(
                                 'TARGET',
                                 '${level.targetMoves}',
@@ -170,8 +180,48 @@ class _GameplayScreenState extends State<GameplayScreen>
                                 '${m.sortedCount}/${m.totalBalls}',
                                 t,
                               ),
+                              BounceButton(
+                                onTap: gm.cycleFlowSpeed,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 9, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: gm.flowSpeed == FlowSpeed.fast
+                                        ? ThemeManager.coral.withValues(alpha: 0.16)
+                                        : gm.flowSpeed == FlowSpeed.step
+                                            ? ThemeManager.purple.withValues(alpha: 0.16)
+                                            : t.backgroundAccent,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    gm.flowSpeed.label,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w900,
+                                      color: t.primaryText,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
+                          if (gm.maxMistakes != null) ...[
+                            const SizedBox(height: 5),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: List.generate(gm.maxMistakes!, (i) {
+                                final lost = i < m.mistakes;
+                                return Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                                  child: Icon(
+                                    Icons.favorite_rounded,
+                                    size: 16,
+                                    color: lost ? t.trackRail : ThemeManager.coral,
+                                  ),
+                                );
+                              }),
+                            ),
+                          ],
                           const SizedBox(height: 8),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(6),
@@ -286,7 +336,7 @@ class _GameplayScreenState extends State<GameplayScreen>
                             },
                           ),
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: _utilityBtn(
                             icon: Icons.refresh_rounded,
@@ -295,6 +345,18 @@ class _GameplayScreenState extends State<GameplayScreen>
                             onTap: gm.restartLevel,
                           ),
                         ),
+                        if (gm.flowSpeed == FlowSpeed.step) ...[
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: _utilityBtn(
+                              icon: Icons.skip_next_rounded,
+                              label: 'Step',
+                              accent: ThemeManager.purple,
+                              t: t,
+                              onTap: gm.stepOnce,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -302,6 +364,122 @@ class _GameplayScreenState extends State<GameplayScreen>
                 ),
               ),
             ),
+
+            if (gm.phase == GamePhase.failed)
+              Material(
+                color: Colors.black.withValues(alpha: 0.42),
+                child: Center(
+                  child: Container(
+                    width: 290,
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: t.surface,
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.error_rounded,
+                            size: 46, color: ThemeManager.coral),
+                        const SizedBox(height: 10),
+                        Text(
+                          'Level Failed!',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
+                            color: t.primaryText,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          gm.failReason ?? 'Try a different route!',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: t.secondaryText,
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        if (gm.canUndo) ...[
+                          BounceButton(
+                            onTap: gm.undo,
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(vertical: 13),
+                              decoration: BoxDecoration(
+                                color: t.primaryButton,
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: const Center(
+                                child: Text(
+                                  'UNDO LAST MOVE',
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
+                        Row(
+                          children: [
+                            Expanded(
+                              child: BounceButton(
+                                onTap: gm.restartLevel,
+                                child: Container(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 13),
+                                  decoration: BoxDecoration(
+                                    color: t.backgroundAccent,
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      'Retry',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: t.primaryText,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: BounceButton(
+                                onTap: () {
+                                  gm.exitToMenu();
+                                  Navigator.of(context).pop();
+                                },
+                                child: Container(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 13),
+                                  decoration: BoxDecoration(
+                                    color: t.backgroundAccent,
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                  child: Center(
+                                    child: Text(
+                                      'Home',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w700,
+                                        color: t.primaryText,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
 
             if (gm.phase == GamePhase.paused)
               PauseOverlay(

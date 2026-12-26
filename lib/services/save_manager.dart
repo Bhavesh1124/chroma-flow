@@ -20,6 +20,7 @@ class SaveData {
   bool vibrationEnabled;
   bool reducedAnimations;
   bool colorBlindSymbols;
+  String challengeMode; // 'normal' | 'hard' | 'expert'
 
   // Limited Hints & Monetization Entitlements
   int hintsRemaining;
@@ -45,6 +46,7 @@ class SaveData {
     this.vibrationEnabled = true,
     this.reducedAnimations = false,
     this.colorBlindSymbols = false,
+    this.challengeMode = 'normal',
     this.hintsRemaining = MonetizationConfig.starterHints,
     this.adsRemoved = false,
     this.allThemesUnlocked = false,
@@ -85,6 +87,7 @@ class SaveData {
         'vibrationEnabled': vibrationEnabled,
         'reducedAnimations': reducedAnimations,
         'colorBlindSymbols': colorBlindSymbols,
+        'challengeMode': challengeMode,
         'hintsRemaining': hintsRemaining,
         'adsRemoved': adsRemoved,
         'allThemesUnlocked': allThemesUnlocked,
@@ -120,6 +123,7 @@ class SaveData {
       vibrationEnabled: (json['vibrationEnabled'] as bool?) ?? true,
       reducedAnimations: (json['reducedAnimations'] as bool?) ?? false,
       colorBlindSymbols: (json['colorBlindSymbols'] as bool?) ?? false,
+      challengeMode: (json['challengeMode'] as String?) ?? 'normal',
       hintsRemaining: (json['hintsRemaining'] as num?)?.toInt() ??
           MonetizationConfig.starterHints,
       adsRemoved: (json['adsRemoved'] as bool?) ?? false,

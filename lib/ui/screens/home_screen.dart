@@ -150,16 +150,55 @@ class _HomeScreenState extends State<HomeScreen>
 
               const Spacer(flex: 2),
 
-              // Current level indicator
-              Text(
-                gm.hasResumableLevel
-                    ? 'Level ${gm.saveManager.data.activeSnapshot!.isDaily ? 'Daily' : gm.saveManager.data.activeSnapshot!.levelId} in progress'
-                    : 'Level ${gm.saveManager.data.highestUnlockedLevel} of ${gm.levelManager.totalLevels}',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: t.secondaryText,
-                ),
+              // Current level indicator + Challenge Mode selector
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    gm.hasResumableLevel
+                        ? 'Lv ${gm.saveManager.data.activeSnapshot!.isDaily ? 'Daily' : gm.saveManager.data.activeSnapshot!.levelId} in progress'
+                        : 'Level ${gm.saveManager.data.highestUnlockedLevel}/${gm.levelManager.totalLevels}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: t.secondaryText,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  BounceButton(
+                    onTap: gm.cycleChallengeMode,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: (gm.challengeMode.name == 'expert'
+                                ? ThemeManager.coral
+                                : gm.challengeMode.name == 'hard'
+                                    ? ThemeManager.yellow
+                                    : ThemeManager.mint)
+                            .withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: gm.challengeMode.name == 'expert'
+                              ? ThemeManager.coral
+                              : gm.challengeMode.name == 'hard'
+                                  ? ThemeManager.yellow
+                                  : ThemeManager.mint,
+                          width: 1.2,
+                        ),
+                      ),
+                      child: Text(
+                        '${gm.challengeMode.label} ▾',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w900,
+                          color: t.primaryText,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
 

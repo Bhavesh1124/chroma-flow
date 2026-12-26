@@ -111,7 +111,11 @@ enum CellType {
   painter, // Changes any non-rainbow ball passing through to paintColor
   portal, // Teleports ball to matching portalId partner
   buffer, // Temporary parking slot! Holds 1 ball until released or full
-  bridge; // Lets horizontal & vertical lanes cross without blocking
+  bridge, // Lets lanes cross
+  fragile, // Breaks into an obstacle after 1 ball crosses it!
+  keyTile, // Golden key: passing a ball unlocks ALL locked containers!
+  filter, // Lets matching paintColor go forward; diverts others to altDir!
+  swapper; // Auto-rotates every switch on the board when a ball crosses!
 
   static CellType fromKey(String key) {
     switch (key) {
@@ -134,8 +138,69 @@ enum CellType {
         return CellType.buffer;
       case 'bridge':
         return CellType.bridge;
+      case 'fragile':
+        return CellType.fragile;
+      case 'keyTile':
+      case 'key':
+        return CellType.keyTile;
+      case 'filter':
+        return CellType.filter;
+      case 'swapper':
+        return CellType.swapper;
       default:
         return CellType.empty;
+    }
+  }
+}
+
+enum ChallengeMode {
+  normal, // Relaxed: unlimited moves & mistakes
+  hard, // Strict move limit (targetMoves + 3)
+  expert; // Strict move limit (targetMoves + 1) + 3 mistakes max!
+
+  String get label {
+    switch (this) {
+      case ChallengeMode.normal:
+        return 'NORMAL';
+      case ChallengeMode.hard:
+        return 'HARD';
+      case ChallengeMode.expert:
+        return 'EXPERT';
+    }
+  }
+
+  static ChallengeMode fromKey(String key) {
+    return ChallengeMode.values.firstWhere(
+      (m) => m.name == key.toLowerCase(),
+      orElse: () => ChallengeMode.normal,
+    );
+  }
+}
+
+enum FlowSpeed {
+  step, // Manual turn-by-turn stepping
+  normal, // 1x speed (280ms)
+  fast; // 2x speed (145ms)
+
+  String get label {
+    switch (this) {
+      case FlowSpeed.step:
+        return 'STEP';
+      case FlowSpeed.normal:
+        return '1x';
+      case FlowSpeed.fast:
+        return '2x';
+    }
+  }
+
+  int get tickMs {
+    switch (this) {
+      case FlowSpeed.step:
+        return 0;
+      case FlowSpeed.normal:
+        return 280;
+      case FlowSpeed.fast:
+        return 145;
     }
   }
 }
@@ -145,6 +210,7 @@ enum GamePhase {
   paused,
   victory,
   jammed,
+  failed,
 }
 
 enum Difficulty {
@@ -181,11 +247,15 @@ enum SimulationEventType {
   ballPainted,
   ballTeleported,
   ballParked,
+  tileBroken,
+  keyCollected,
+  switchesSwapped,
   containerFull,
   containerUnlocked,
   ballThawed,
   levelWon,
   levelJammed,
+  levelFailed,
 }
 
 class SimulationEvent {

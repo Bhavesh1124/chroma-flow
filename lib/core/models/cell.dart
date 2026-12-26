@@ -11,6 +11,7 @@ class GridCell {
   final String? portalId; // For CellType.portal (pair shares same portalId)
   final bool isPortalOut; // True if this is the exit end of a portal pair
   final String? label; // Optional short badge on spawn/dispenser
+  final Direction? altDir; // Diversion direction for CellType.filter
 
   const GridCell({
     required this.x,
@@ -23,6 +24,7 @@ class GridCell {
     this.portalId,
     this.isPortalOut = false,
     this.label,
+    this.altDir,
   });
 
   String get coordKey => '$x,$y';
@@ -35,7 +37,11 @@ class GridCell {
       type == CellType.painter ||
       type == CellType.portal ||
       type == CellType.buffer ||
-      type == CellType.bridge;
+      type == CellType.bridge ||
+      type == CellType.fragile ||
+      type == CellType.keyTile ||
+      type == CellType.filter ||
+      type == CellType.swapper;
 
   Map<String, dynamic> toJson() => {
         'x': x,
@@ -49,6 +55,7 @@ class GridCell {
         if (portalId != null) 'portalId': portalId,
         if (isPortalOut) 'isPortalOut': true,
         if (label != null) 'label': label,
+        if (altDir != null) 'altDir': altDir!.key,
       };
 
   factory GridCell.fromJson(Map<String, dynamic> json) => GridCell(
@@ -69,5 +76,8 @@ class GridCell {
         portalId: json['portalId'] as String?,
         isPortalOut: (json['isPortalOut'] as bool?) ?? false,
         label: json['label'] as String?,
+        altDir: json['altDir'] != null
+            ? Direction.fromKey(json['altDir'] as String)
+            : null,
       );
 }

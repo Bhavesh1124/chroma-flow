@@ -68,6 +68,8 @@ class HintSolver {
     for (final c in machine.containers) {
       buf.write('${c.id}:${c.filledBalls.length}${c.isLocked ? 'L' : ''};');
     }
+    buf.write('|B:${(machine.conveyor.brokenTiles.toList()..sort()).join(",")}');
+    buf.write('|K:${(machine.collectedKeys.toList()..sort()).join(",")}');
     return buf.toString();
   }
 

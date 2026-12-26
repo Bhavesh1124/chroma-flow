@@ -10,6 +10,9 @@ class GameSnapshot {
   final Map<String, Direction> switchDirs;
   final List<ContainerBin> containers;
   final int moves;
+  final int mistakes;
+  final Set<String> brokenTiles;
+  final Set<String> collectedKeys;
 
   const GameSnapshot({
     required this.levelId,
@@ -17,6 +20,9 @@ class GameSnapshot {
     required this.switchDirs,
     required this.containers,
     required this.moves,
+    this.mistakes = 0,
+    this.brokenTiles = const {},
+    this.collectedKeys = const {},
     this.isDaily = false,
     this.dailyDateKey,
   });
@@ -29,6 +35,9 @@ class GameSnapshot {
         'switchDirs': switchDirs.map((k, v) => MapEntry(k, v.key)),
         'containers': containers.map((c) => c.toJson()).toList(),
         'moves': moves,
+        'mistakes': mistakes,
+        if (brokenTiles.isNotEmpty) 'brokenTiles': brokenTiles.toList(),
+        if (collectedKeys.isNotEmpty) 'collectedKeys': collectedKeys.toList(),
       };
 
   factory GameSnapshot.fromJson(Map<String, dynamic> json) => GameSnapshot(
@@ -45,5 +54,12 @@ class GameSnapshot {
             .map((e) => ContainerBin.fromJson(e as Map<String, dynamic>))
             .toList(),
         moves: (json['moves'] as num).toInt(),
+        mistakes: (json['mistakes'] as num?)?.toInt() ?? 0,
+        brokenTiles: ((json['brokenTiles'] as List<dynamic>?) ?? [])
+            .map((e) => e as String)
+            .toSet(),
+        collectedKeys: ((json['collectedKeys'] as List<dynamic>?) ?? [])
+            .map((e) => e as String)
+            .toSet(),
       );
 }
