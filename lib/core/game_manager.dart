@@ -15,6 +15,19 @@ import 'models/game_snapshot.dart';
 import 'models/level_data.dart';
 import 'sorting_machine.dart';
 
+class BoardBurst {
+  final int x;
+  final int y;
+  final BallColor color;
+  final DateTime createdAt;
+
+  BoardBurst({
+    required this.x,
+    required this.y,
+    required this.color,
+  }) : createdAt = DateTime.now();
+}
+
 class GameManager extends ChangeNotifier {
   final LevelManager levelManager;
   final SaveManager saveManager;
@@ -28,7 +41,11 @@ class GameManager extends ChangeNotifier {
   String? statusBanner;
   int lastStarsEarned = 0;
   bool lastLevelAwardedHint = false;
+  int winStreak = 0;
   int _lastRejectTimestamp = 0;
+
+  /// Active visual burst rings (paint splash, portal warp, bin full, switch tap).
+  final List<BoardBurst> bursts = [];
 
   Timer? _tickTimer;
 
@@ -51,6 +68,12 @@ class GameManager extends ChangeNotifier {
   int get hintsRemaining => saveManager.data.hintsRemaining;
   int get totalStars => saveManager.data.totalStars;
   bool get hasResumableLevel => saveManager.data.activeSnapshot != null;
+
+  String get lastRankTitle {
+    if (lastStarsEarned >= 3) return 'PERFECT FLOW!';
+    if (lastStarsEarned == 2) return 'GREAT SORT!';
+    return 'CLEARED!';
+  }
 
   bool isThemeUnlocked(AppThemeData t) {
     if (saveManager.data.allThemesUnlocked) return true;
@@ -112,6 +135,7 @@ class GameManager extends ChangeNotifier {
     _stopTimer();
     machine = SortingMachine(level);
     _undoStack.clear();
+    bursts.clear();
     activeHint = null;
     statusBanner = null;
     pulseContainerId = null;
@@ -134,7 +158,7 @@ class GameManager extends ChangeNotifier {
 
   void _startTimer() {
     _stopTimer();
-    final stepMs = saveManager.data.reducedAnimations ? 260 : 320;
+    final stepMs = saveManager.data.reducedAnimations ? 240 : 280;
     _tickTimer = Timer.periodic(Duration(milliseconds: stepMs), (_) {
       if (phase != GamePhase.playing || machine == null) return;
       _runTick();
@@ -144,6 +168,14 @@ class GameManager extends ChangeNotifier {
   void _stopTimer() {
     _tickTimer?.cancel();
     _tickTimer = null;
+  }
+
+  void _addBurst(int x, int y, BallColor? color) {
+    final now = DateTime.now();
+    bursts.removeWhere(
+      (b) => now.difference(b.createdAt).inMilliseconds > 650,
+    );
+    bursts.add(BoardBurst(x: x, y: y, color: color ?? BallColor.blue));
   }
 
   void _runTick() {
@@ -159,20 +191,44 @@ class GameManager extends ChangeNotifier {
         case SimulationEventType.ballMoved:
           break;
         case SimulationEventType.ballEntered:
+          _addBurst(ev.x, ev.y, ev.color);
           audioManager.playBallEnter();
+          if (m.comboCount >= 2) {
+            statusBanner = '${m.comboCount}x FLOW COMBO!';
+          }
+          shouldPersist = true;
+          break;
+        case SimulationEventType.ballPainted:
+          _addBurst(ev.x, ev.y, ev.color);
+          audioManager.playStarReward();
+          statusBanner = 'Painted ${ev.color?.label ?? ''}!';
+          shouldPersist = true;
+          break;
+        case SimulationEventType.ballTeleported:
+          _addBurst(ev.x, ev.y, BallColor.purple);
+          audioManager.playSwitch();
+          shouldPersist = true;
+          break;
+        case SimulationEventType.ballParked:
+          statusBanner = 'Parked! Tap Buffer Bay to release';
+          audioManager.playTap();
           shouldPersist = true;
           break;
         case SimulationEventType.containerFull:
           pulseContainerId = ev.containerId;
+          _addBurst(ev.x, ev.y, ev.color);
           audioManager.playContainerFull();
           shouldPersist = true;
           break;
         case SimulationEventType.containerUnlocked:
-          statusBanner = '${ev.color?.label ?? 'Bin'} unlocked!';
+          statusBanner = '${ev.color?.label ?? 'Bin'} UNLOCKED!';
+          audioManager.playStarReward();
           shouldPersist = true;
           break;
         case SimulationEventType.ballThawed:
-          statusBanner = '${ev.color?.label ?? 'Ball'} thawed!';
+          _addBurst(ev.x, ev.y, ev.color);
+          statusBanner = '${ev.color?.label ?? 'Ball'} THAWED!';
+          audioManager.playStarReward();
           shouldPersist = true;
           break;
         case SimulationEventType.ballRejected:
@@ -181,6 +237,10 @@ class GameManager extends ChangeNotifier {
             _lastRejectTimestamp = now;
             audioManager.playError();
           }
+          break;
+        case SimulationEventType.levelJammed:
+          phase = GamePhase.jammed;
+          audioManager.playError();
           break;
         case SimulationEventType.levelWon:
           _handleLevelWon();
@@ -194,6 +254,39 @@ class GameManager extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Handles tapping either a Switch (rotates direction) or an occupied
+  /// Buffer Bay (releases the parked ball).
+  void tapTile(int x, int y) {
+    final m = machine;
+    if (m == null || phase != GamePhase.playing) return;
+    final cell = m.conveyor.cellAt(x, y);
+    if (cell == null) return;
+
+    if (cell.type == CellType.buffer) {
+      final before = m.takeSnapshot();
+      final released = m.tapBuffer(x, y);
+      if (!released) {
+        if (m.ballAt(x, y) != null) {
+          audioManager.playError();
+          statusBanner = 'Path ahead is blocked!';
+          notifyListeners();
+        }
+        return;
+      }
+      _undoStack.add(before);
+      activeHint = null;
+      statusBanner = null;
+      _addBurst(x, y, m.ballAt(x, y)?.color ?? BallColor.mint);
+      audioManager.playSwitch();
+      _runTick();
+      _persistSnapshot();
+      notifyListeners();
+      return;
+    }
+
+    tapSwitch(x, y);
+  }
+
   void tapSwitch(int x, int y) {
     final m = machine;
     if (m == null || phase != GamePhase.playing) return;
@@ -205,6 +298,7 @@ class GameManager extends ChangeNotifier {
     _undoStack.add(before);
     activeHint = null;
     statusBanner = null;
+    _addBurst(x, y, BallColor.blue);
     audioManager.playSwitch();
     _runTick();
     _persistSnapshot();
@@ -213,9 +307,11 @@ class GameManager extends ChangeNotifier {
 
   void undo() {
     final m = machine;
-    if (m == null || _undoStack.isEmpty || phase != GamePhase.playing) return;
+    if (m == null || _undoStack.isEmpty) return;
+    if (phase != GamePhase.playing && phase != GamePhase.jammed) return;
     final prev = _undoStack.removeLast();
     m.restoreSnapshot(prev);
+    phase = GamePhase.playing;
     activeHint = null;
     statusBanner = 'Undid last move';
     tickVersion++;
@@ -231,8 +327,6 @@ class GameManager extends ChangeNotifier {
     audioManager.playTap();
   }
 
-  /// Uses 1 limited hint if available and highlights the optimal next switch.
-  /// Returns `false` if the player has 0 hints (UI should open Shop/Get Hints sheet).
   bool useHint() {
     final m = machine;
     if (m == null || phase != GamePhase.playing) return false;
@@ -243,21 +337,22 @@ class GameManager extends ChangeNotifier {
 
     final hint = HintSolver.nextHint(m);
     if (hint == null) {
-      statusBanner = 'No switch move needed right now';
+      statusBanner = 'Try Undo or Restart to free the path';
       notifyListeners();
       return true;
     }
 
     saveManager.data.hintsRemaining -= 1;
     activeHint = hint;
-    statusBanner = 'Tap the highlighted switch!';
+    statusBanner = hint.type == HintActionType.releaseBuffer
+        ? 'Tap the highlighted Buffer Bay!'
+        : 'Tap the highlighted Switch!';
     audioManager.playStarReward();
     saveManager.save();
     notifyListeners();
     return true;
   }
 
-  /// Grants +1 hint via rewarded ad hook (respects daily cap).
   Future<MonetizationResult> claimRewardedAdHint() async {
     final today = DailyPuzzleGenerator.formatDateKey(DateTime.now());
     if (saveManager.data.hintRewardDate != today) {
@@ -272,8 +367,7 @@ class GameManager extends ChangeNotifier {
       );
     }
 
-    final res =
-        await monetization.showRewardedAd(RewardPlacement.hintRefill);
+    final res = await monetization.showRewardedAd(RewardPlacement.hintRefill);
     if (res.success && res.hintsGranted > 0) {
       saveManager.data.hintsRemaining += res.hintsGranted;
       saveManager.data.hintRewardsToday += 1;
@@ -328,6 +422,11 @@ class GameManager extends ChangeNotifier {
     _stopTimer();
     phase = GamePhase.victory;
     lastStarsEarned = m.level.calculateStars(m.moves);
+    if (lastStarsEarned >= 3) {
+      winStreak++;
+    } else {
+      winStreak = 0;
+    }
     lastLevelAwardedHint = saveManager.recordLevelCompletion(
       levelId: m.level.id,
       starsEarned: lastStarsEarned,
@@ -388,6 +487,7 @@ class GameManager extends ChangeNotifier {
     _stopTimer();
     machine = null;
     _undoStack.clear();
+    winStreak = 0;
     saveManager.resetProgress();
     saveManager.save();
     audioManager.playTap();

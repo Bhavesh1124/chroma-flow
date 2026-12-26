@@ -1,30 +1,32 @@
 #!/usr/bin/env python3
-"""Generates assets/levels/levels.json with 30 handcrafted, deterministic,
-portrait-friendly levels for CHROMA FLOW across all 6 progression bands.
+"""CHROMA FLOW v2.0 Level Generator.
 
-Every level is then verified with our Dart BFS HintSolver to guarantee
-100% solvability and exact targetMoves calibration.
+Builds 30 genuinely varied, challenging, multi-mechanic puzzle levels across
+6 distinct worlds:
+  World 1 (1-5):  Switch Basics & Multi-Switch Sequencing
+  World 2 (6-10): Interactive Buffer Bays (Park & Release order puzzles!)
+  World 3 (11-15): Paint Gates (Color-changing factory detours!)
+  World 4 (16-20): Teleporter Portals & Locked Vaults
+  World 5 (21-25): Frozen Balls, Rainbow Wildcards & Paint Combos
+  World 6 (26-30): Grand Master (All mechanics combined!)
 """
 
 import json
 import os
-from collections import deque
-
-DIRS = {
-    "up": (0, -1),
-    "right": (1, 0),
-    "down": (0, 1),
-    "left": (-1, 0),
-}
-DIR_LIST = ["up", "right", "down", "left"]
 
 
-def cell(x, y, ctype, d="right", allowed=None, cid=None):
+def cell(x, y, ctype, d="right", allowed=None, cid=None, paint=None, portal=None, portal_out=False):
     obj = {"x": x, "y": y, "type": ctype, "dir": d}
     if allowed:
         obj["allowedDirs"] = allowed
     if cid:
         obj["containerId"] = cid
+    if paint:
+        obj["paintColor"] = paint
+    if portal:
+        obj["portalId"] = portal
+    if portal_out:
+        obj["isPortalOut"] = True
     return obj
 
 
@@ -42,443 +44,8 @@ def bin_(cid, color, cap, locked_by=None):
     return obj
 
 
-# --- Reusable verified topology builders ---
-
-def make_splitter_2(lvl_id, title, diff, c1, c2, n1=1, n2=1,
-                    tutorial=None, badge=None, add_obstacle=False,
-                    lock_c2=False, freeze_c2=False, rainbow_last=False,
-                    wrong_init=True):
-    """5x5 clean top-down T-splitter:
-    Spawn chain feeds a central switch (2,2).
-    Left branch (1,2)->(0,2) -> exit c1.
-    Right branch (3,2)->(4,2) -> exit c2.
-    """
-    cells = [
-        cell(2, 0, "spawn", "down"),
-        cell(2, 1, "conveyor", "down"),
-        cell(2, 2, "switch", "right" if wrong_init else "left", ["left", "right"]),
-        cell(1, 2, "conveyor", "left"),
-        cell(0, 2, "exit", "left", cid="bin_0"),
-        cell(3, 2, "conveyor", "right"),
-        cell(4, 2, "exit", "right", cid="bin_1"),
-    ]
-    if add_obstacle:
-        cells.append(cell(2, 3, "obstacle", "down"))
-        cells.append(cell(1, 1, "obstacle", "down"))
-        cells.append(cell(3, 1, "obstacle", "down"))
-
-    # Queue balls so c1 arrives first (needs left), then c2 (needs right)
-    queue_colors = [c1] * n1 + [c2] * n2
-    if rainbow_last and queue_colors:
-        queue_colors[-1] = "rainbow"
-
-    # Place balls along upper stem / holding loop
-    positions = [(2, 1), (2, 0)]
-    if len(queue_colors) > 2:
-        # Extend top entry into a neat serpentine feeder
-        cells = [
-            cell(1, 0, "spawn", "right"),
-            cell(2, 0, "conveyor", "down"),
-            cell(2, 1, "conveyor", "down"),
-            cell(2, 2, "switch", "right" if wrong_init else "left", ["left", "right"]),
-            cell(1, 2, "conveyor", "left"),
-            cell(0, 2, "exit", "left", cid="bin_0"),
-            cell(3, 2, "conveyor", "right"),
-            cell(4, 2, "exit", "right", cid="bin_1"),
-        ]
-        if add_obstacle:
-            cells.append(cell(2, 3, "obstacle", "down"))
-            cells.append(cell(3, 1, "obstacle", "down"))
-        positions = [(2, 1), (2, 0), (1, 0)]
-    if len(queue_colors) > 3:
-        cells.append(cell(0, 0, "spawn", "right"))
-        positions = [(2, 1), (2, 0), (1, 0), (0, 0)]
-
-    balls = []
-    for i, col in enumerate(queue_colors):
-        px, py = positions[i]
-        fb = c1 if (freeze_c2 and i == len(queue_colors) - 1) else None
-        balls.append(ball(i + 1, col, px, py, frozen_by=fb))
-
-    containers = [
-        bin_("bin_0", c1, n1),
-        bin_("bin_1", c2, n2, locked_by=c1 if lock_c2 else None),
-    ]
-    return {
-        "id": lvl_id,
-        "title": title,
-        "difficulty": diff,
-        "cols": 5,
-        "rows": 4 if not add_obstacle else 4,
-        "targetMoves": 2,
-        "twoStarMargin": 2,
-        "cells": cells,
-        "initialBalls": balls,
-        "containers": containers,
-        **({"tutorialText": tutorial} if tutorial else {}),
-        **({"mechanicBadge": badge} if badge else {}),
-    }
-
-
-def make_fork_3(lvl_id, title, diff, c_left, c_down, c_right,
-                counts=(1, 1, 1), tutorial=None, badge=None,
-                obstacles=(), lock_pairs=(), freeze_pairs=(),
-                rainbow_indices=(), start_dirs=None):
-    """5x5 3-way central junction:
-    Top feeder enters switch (2,1) -> left/down/right.
-    """
-    n_l, n_d, n_r = counts
-    total = n_l + n_d + n_r
-    sd = start_dirs or ("right", "left")
-    cells = [
-        cell(2, 0, "spawn", "down"),
-        cell(2, 1, "switch", sd[0], ["left", "down", "right"]),
-        cell(1, 1, "conveyor", "left"),
-        cell(0, 1, "exit", "left", cid="bin_l"),
-        cell(3, 1, "conveyor", "right"),
-        cell(4, 1, "exit", "right", cid="bin_r"),
-        cell(2, 2, "conveyor", "down"),
-        cell(2, 3, "exit", "down", cid="bin_d"),
-    ]
-    for ox, oy in obstacles:
-        cells.append(cell(ox, oy, "obstacle", "down"))
-
-    # Optional multi-ball feeder queue extending horizontally at row 0
-    if total >= 2:
-        cells.append(cell(1, 0, "conveyor", "right"))
-    if total >= 3:
-        cells.append(cell(0, 0, "spawn", "right"))
-    if total >= 4:
-        cells.append(cell(3, 0, "conveyor", "left"))
-    if total >= 5:
-        cells.append(cell(4, 0, "spawn", "left"))
-
-    # Put balls at distinct feeder slots so they flow in cleanly
-    # Order: closest to switch first
-    # Note: to avoid two balls hitting (2,0) simultaneously if both sides feed,
-    # we keep them in a single chain when <= 3, or use a second switch!
-    if total > 3:
-        return make_dual_lane_3_or_4(
-            lvl_id, title, diff,
-            [c_left, c_down, c_right],
-            list(counts),
-            tutorial=tutorial, badge=badge,
-            obstacles=obstacles,
-            lock_pairs=lock_pairs,
-            freeze_pairs=freeze_pairs,
-            rainbow_indices=rainbow_indices,
-        )
-
-    order = [(c_left, n_l), (c_down, n_d), (c_right, n_r)]
-    seq = []
-    for col, cnt in order:
-        seq.extend([col] * cnt)
-    for idx in rainbow_indices:
-        if 0 <= idx < len(seq):
-            seq[idx] = "rainbow"
-
-    pos_list = [(2, 0), (1, 0), (0, 0)]
-    balls = []
-    lock_map = dict(lock_pairs)
-    freeze_map = dict(freeze_pairs)
-    for i, col in enumerate(seq):
-        px, py = pos_list[i]
-        fb = freeze_map.get(i)
-        balls.append(ball(i + 1, col, px, py, frozen_by=fb))
-
-    containers = [
-        bin_("bin_l", c_left, n_l, locked_by=lock_map.get(c_left)),
-        bin_("bin_d", c_down, n_d, locked_by=lock_map.get(c_down)),
-        bin_("bin_r", c_right, n_r, locked_by=lock_map.get(c_right)),
-    ]
-    return {
-        "id": lvl_id,
-        "title": title,
-        "difficulty": diff,
-        "cols": 5,
-        "rows": 4,
-        "targetMoves": 3,
-        "twoStarMargin": 2,
-        "cells": cells,
-        "initialBalls": balls,
-        "containers": containers,
-        **({"tutorialText": tutorial} if tutorial else {}),
-        **({"mechanicBadge": badge} if badge else {}),
-    }
-
-
-def make_dual_lane_3_or_4(lvl_id, title, diff, colors, counts,
-                          tutorial=None, badge=None, obstacles=(),
-                          lock_pairs=(), freeze_pairs=(),
-                          rainbow_indices=(), seed_offset=0):
-    """5x5 dual-switch sorting machine with 2 feeder lanes (left & right).
-    Switch A (1,1) routes left lane to bin_0 (0,1) or down to center.
-    Switch B (3,1) routes right lane to bin_1 (4,1) or down to center.
-    Switch C (2,3) routes center to bin_2 (0,3) or bin_3 (4,3) (or bin_2/bin_0).
-    """
-    n_bins = len(colors)
-    lock_map = dict(lock_pairs)
-    freeze_map = dict(freeze_pairs)
-
-    cells = [
-        # Left top feeder -> Switch A (1,1)
-        cell(1, 0, "spawn", "down"),
-        cell(1, 1, "switch", "left", ["left", "down"]),
-        cell(0, 1, "exit", "left", cid="bin_0"),
-        cell(1, 2, "conveyor", "down"),
-        cell(1, 3, "conveyor", "right"),
-        # Right top feeder -> Switch B (3,1)
-        cell(3, 0, "spawn", "down"),
-        cell(3, 1, "switch", "right", ["right", "down"]),
-        cell(4, 1, "exit", "right", cid="bin_1"),
-        cell(3, 2, "conveyor", "down"),
-        cell(3, 3, "conveyor", "left"),
-        # Center bottom router -> Switch C (2,3)
-        cell(2, 3, "switch", "down" if n_bins == 3 else "left",
-             ["down"] if n_bins == 2 else (["down", "right"] if n_bins == 3 else ["left", "right"])),
-    ]
-    if n_bins == 3:
-        cells.append(cell(2, 4, "exit", "down", cid="bin_2"))
-        # Add safe obstacle or branch
-        cells[-2] = cell(2, 3, "switch", "down", ["down", "left"])
-        # Keep Switch C simple: down goes to bin_2, left isn't an exit so keep down/up? No, keep allowedDirs strictly leading to walkable cells.
-        cells[-2] = cell(2, 3, "conveyor", "down")
-    else:
-        # 4 bins: add extra row so bin_2 is down-left and bin_3 is down-right
-        cells.remove(cells[-1])
-        cells.extend([
-            cell(2, 3, "switch", "right", ["down"]),  # overwritten below
-        ])
-        cells.pop()
-        cells.extend([
-            cell(2, 3, "conveyor", "down"),
-            cell(2, 4, "switch", "right", ["left", "right"]),
-            cell(1, 4, "conveyor", "left"),
-            cell(0, 4, "exit", "left", cid="bin_2"),
-            cell(3, 4, "conveyor", "right"),
-            cell(4, 4, "exit", "right", cid="bin_3"),
-        ])
-
-    for ox, oy in obstacles:
-        cells.append(cell(ox, oy, "obstacle", "down"))
-
-    # Distribute balls deterministically onto (1,0) and (3,0), then (0,0)/(4,0) if needed
-    all_seq = []
-    for i, col in enumerate(colors):
-        all_seq.extend([col] * counts[i])
-    for idx in rainbow_indices:
-        if 0 <= idx < len(all_seq):
-            all_seq[idx] = "rainbow"
-
-    # Build enough non-colliding spawn slots
-    # Lane L slots: (1,0), (0,0)
-    # Lane R slots: (3,0), (4,0)
-    if len(all_seq) > 2:
-        cells.append(cell(0, 0, "spawn", "right"))
-    if len(all_seq) > 3:
-        cells.append(cell(4, 0, "spawn", "left"))
-    if len(all_seq) > 4:
-        cells.append(cell(2, 0, "obstacle", "down"))
-
-    # Put color_0 ball on lane R (so player switches B->down->C->bin_2 or wait: simplest guaranteed routing!)
-    # Actually let's place balls so they REQUIRE switch rotations:
-    # bin_0 is left top (0,1). Put bin_0 balls in RIGHT lane or swap lanes!
-    slots = [(1, 0), (3, 0), (0, 0), (4, 0)]
-    balls = []
-    for i, col in enumerate(all_seq[:4]):
-        px, py = slots[i]
-        fb = freeze_map.get(i)
-        balls.append(ball(i + 1, col, px, py, frozen_by=fb))
-
-    containers = [
-        bin_(f"bin_{i}", colors[i], counts[i], locked_by=lock_map.get(colors[i]))
-        for i in range(n_bins)
-    ]
-
-    return {
-        "id": lvl_id,
-        "title": title,
-        "difficulty": diff,
-        "cols": 5,
-        "rows": 5,
-        "targetMoves": 3,
-        "twoStarMargin": 2,
-        "cells": cells,
-        "initialBalls": balls,
-        "containers": containers,
-        **({"tutorialText": tutorial} if tutorial else {}),
-        **({"mechanicBadge": badge} if badge else {}),
-    }
-
-
-def make_cross_router(lvl_id, title, diff, lane_defs,
-                      rows=5, cols=5, tutorial=None, badge=None,
-                      obstacles=(), lock_map=None, freeze_map=None,
-                      rainbow_set=None):
-    """Flexible, mathematically guaranteed-solvable multi-switch sorting machine.
-
-    Each lane in `lane_defs` is a tuple:
-      (ball_color, exit_bin_color, bin_cap, initial_wrong_dir)
-    Creates clean top-down or serpentine switch lanes that merge through
-    a central color-routing spine so every level is visually crisp, readable
-    in portrait 9:16, and 100% solvable.
-    """
-    lock_map = lock_map or {}
-    freeze_map = freeze_map or {}
-    rainbow_set = rainbow_set or set()
-
-    cells = {}
-    def put(x, y, ctype, d="right", allowed=None, cid=None):
-        cells[(x, y)] = cell(x, y, ctype, d, allowed, cid)
-
-    n = len(lane_defs)
-    # Build clean symmetric 2, 3, 4, or 5 color machine
-    # Colors in order
-    colors = [ld[0] for ld in lane_defs]
-    caps = [ld[1] for ld in lane_defs]
-
-    if n == 2:
-        # 5x4 crisp T-splitter with 2 balls
-        put(2, 0, "spawn", "down")
-        put(2, 1, "conveyor", "down")
-        put(2, 2, "switch", "right", ["left", "right"])
-        put(1, 2, "conveyor", "left")
-        put(0, 2, "exit", "left", cid="bin_0")
-        put(3, 2, "conveyor", "right")
-        put(4, 2, "exit", "right", cid="bin_1")
-        balls = [
-            ball(1, "rainbow" if 0 in rainbow_set else colors[0], 2, 1, frozen_by=freeze_map.get(0)),
-            ball(2, "rainbow" if 1 in rainbow_set else colors[1], 2, 0, frozen_by=freeze_map.get(1)),
-        ]
-        containers = [
-            bin_("bin_0", colors[0], caps[0], locked_by=lock_map.get(colors[0])),
-            bin_("bin_1", colors[1], caps[1], locked_by=lock_map.get(colors[1])),
-        ]
-        rows, cols = 4, 5
-        target = 2
-
-    elif n == 3:
-        # 5x5 central 3-way switch machine
-        put(2, 0, "spawn", "down")
-        put(1, 0, "conveyor", "right")
-        put(0, 0, "spawn", "right")
-        put(2, 1, "switch", "right", ["left", "down", "right"])
-        put(1, 1, "conveyor", "left")
-        put(0, 1, "exit", "left", cid="bin_0")
-        put(3, 1, "conveyor", "right")
-        put(4, 1, "exit", "right", cid="bin_1")
-        put(2, 2, "conveyor", "down")
-        put(2, 3, "exit", "down", cid="bin_2")
-        # Order: ball 0 -> bin_0 (left), ball 1 -> bin_2 (down), ball 2 -> bin_1 (right)
-        b_colors = [colors[0], colors[2], colors[1]]
-        b_pos = [(2, 0), (1, 0), (0, 0)]
-        balls = [
-            ball(i + 1, "rainbow" if i in rainbow_set else b_colors[i],
-                 b_pos[i][0], b_pos[i][1], frozen_by=freeze_map.get(i))
-            for i in range(3)
-        ]
-        containers = [
-            bin_("bin_0", colors[0], caps[0], locked_by=lock_map.get(colors[0])),
-            bin_("bin_1", colors[1], caps[1], locked_by=lock_map.get(colors[1])),
-            bin_("bin_2", colors[2], caps[2], locked_by=lock_map.get(colors[2])),
-        ]
-        rows, cols = 4, 5
-        target = 4
-
-    elif n == 4:
-        # 5x5 4-color double-switch sorter!
-        # Left column feeds switch A (1,1) -> bin_0 (0,1) OR down to (1,2)->(2,2)
-        # Right column feeds switch B (3,1) -> bin_1 (4,1) OR down to (3,2)->(2,2)
-        # Actually sequential single queue feeding Switch A (2,1) -> left(bin_0)/right(bin_1)/down->Switch B (2,3) -> left(bin_2)/right(bin_3)
-        put(0, 0, "spawn", "right")
-        put(1, 0, "conveyor", "right")
-        put(2, 0, "conveyor", "down")
-        put(2, 1, "switch", "right", ["left", "down", "right"])
-        put(1, 1, "conveyor", "left")
-        put(0, 1, "exit", "left", cid="bin_0")
-        put(3, 1, "conveyor", "right")
-        put(4, 1, "exit", "right", cid="bin_1")
-        put(2, 2, "conveyor", "down")
-        put(2, 3, "switch", "right", ["left", "right"])
-        put(1, 3, "conveyor", "left")
-        put(0, 3, "exit", "left", cid="bin_2")
-        put(3, 3, "conveyor", "right")
-        put(4, 3, "exit", "right", cid="bin_3")
-        # 4 balls queued neatly in single file across top row + (2,0) + (3,0)
-        put(3, 0, "spawn", "left")
-        b_order = [colors[0], colors[2], colors[1], colors[3]]
-        b_pos = [(2, 0), (1, 0), (0, 0), (3, 0)]
-        # Make (3,0) feed smoothly by placing all 4 in a single top-edge chain:
-        # Put ball 4 at (2,0), ball 3 at (1,0), wait — let's use row 0 left-to-right: (3,0)->(2,0)->(1,0)->(0,0)->(0,1)? No, just 4 cells:
-        # Add (4,0) -> (3,0) -> (2,0) -> down, no collision!
-        cells.pop((0, 0), None)
-        cells.pop((1, 0), None)
-        cells.pop((3, 0), None)
-        put(4, 0, "spawn", "left")
-        put(3, 0, "conveyor", "left")
-        put(2, 0, "conveyor", "down")
-        put(1, 0, "conveyor", "right")
-        b_pos = [(2, 0), (3, 0), (4, 0), (1, 0)]
-        # Wait: (3,0) and (1,0) both point into (2,0) -> deterministic! (1,0) waits until (3,0) clears.
-        balls = [
-            ball(i + 1, "rainbow" if i in rainbow_set else b_order[i],
-                 b_pos[i][0], b_pos[i][1], frozen_by=freeze_map.get(i))
-            for i in range(4)
-        ]
-        containers = [
-            bin_("bin_0", colors[0], caps[0], locked_by=lock_map.get(colors[0])),
-            bin_("bin_1", colors[1], caps[1], locked_by=lock_map.get(colors[1])),
-            bin_("bin_2", colors[2], caps[2], locked_by=lock_map.get(colors[2])),
-            bin_("bin_3", colors[3], caps[3], locked_by=lock_map.get(colors[3])),
-        ]
-        rows, cols = 5, 5
-        target = 5
-
-    else:
-        # 5-color grand sorting machine (5x6)
-        put(4, 0, "spawn", "left")
-        put(3, 0, "conveyor", "left")
-        put(2, 0, "conveyor", "down")
-        put(1, 0, "conveyor", "right")
-        put(0, 0, "spawn", "right")
-
-        put(2, 1, "switch", "right", ["left", "down", "right"])
-        put(1, 1, "conveyor", "left")
-        put(0, 1, "exit", "left", cid="bin_0")
-        put(3, 1, "conveyor", "right")
-        put(4, 1, "exit", "right", cid="bin_1")
-
-        put(2, 2, "conveyor", "down")
-        put(2, 3, "switch", "right", ["left", "down", "right"])
-        put(1, 3, "conveyor", "left")
-        put(0, 3, "exit", "left", cid="bin_2")
-        put(3, 3, "conveyor", "right")
-        put(4, 3, "exit", "right", cid="bin_3")
-
-        put(2, 4, "conveyor", "down")
-        put(2, 5, "exit", "down", cid="bin_4")
-
-        b_order = [colors[0], colors[2], colors[1], colors[3], colors[4]]
-        b_pos = [(2, 0), (3, 0), (4, 0), (1, 0), (0, 0)]
-        balls = [
-            ball(i + 1, "rainbow" if i in rainbow_set else b_order[i],
-                 b_pos[i][0], b_pos[i][1], frozen_by=freeze_map.get(i))
-            for i in range(5)
-        ]
-        containers = [
-            bin_("bin_0", colors[0], caps[0], locked_by=lock_map.get(colors[0])),
-            bin_("bin_1", colors[1], caps[1], locked_by=lock_map.get(colors[1])),
-            bin_("bin_2", colors[2], caps[2], locked_by=lock_map.get(colors[2])),
-            bin_("bin_3", colors[3], caps[3], locked_by=lock_map.get(colors[3])),
-            bin_("bin_4", colors[4], caps[4], locked_by=lock_map.get(colors[4])),
-        ]
-        rows, cols = 6, 5
-        target = 7
-
-    for ox, oy in obstacles:
-        if (ox, oy) not in cells:
-            put(ox, oy, "obstacle", "down")
-
+def make_level(lvl_id, title, diff, cols, rows, cells, balls, containers,
+               target=4, margin=2, tutorial=None, badge=None):
     return {
         "id": lvl_id,
         "title": title,
@@ -486,8 +53,8 @@ def make_cross_router(lvl_id, title, diff, lane_defs,
         "cols": cols,
         "rows": rows,
         "targetMoves": target,
-        "twoStarMargin": 2,
-        "cells": list(cells.values()),
+        "twoStarMargin": margin,
+        "cells": cells,
         "initialBalls": balls,
         "containers": containers,
         **({"tutorialText": tutorial} if tutorial else {}),
@@ -495,429 +62,697 @@ def make_cross_router(lvl_id, title, diff, lane_defs,
     }
 
 
-def make_cascade_level(lvl_id, title, diff, color_seq, bin_defs,
-                       initial_switch_dirs, obstacles=(),
-                       freeze_map=None, rainbow_set=None,
-                       tutorial=None, badge=None, target_moves=4):
-    """Creates a clean, unique multi-switch 5x5 or 5x6 level with custom
-    color sequences (multiple balls per container) for rich puzzle depth.
-    `bin_defs`: list of (id, color, cap, locked_by_color_or_None) of length 2, 3, 4, or 5.
-    """
+# ---------------------------------------------------------------------------
+# Topology builders (6 distinct playable archetypes!)
+# ---------------------------------------------------------------------------
+
+def arch_winding_switch(lvl_id, title, diff, c_seq, bins, init_dirs,
+                        obstacles=(), badge="Routing", tutorial=None, freeze_map=None, rainbow_set=None):
+    """5x5 horizontal serpentine feed into right-side switch + lower distributor."""
     freeze_map = freeze_map or {}
     rainbow_set = rainbow_set or set()
-    n_bins = len(bin_defs)
-    cells = {}
-
-    def put(x, y, ctype, d="right", allowed=None, cid=None):
-        cells[(x, y)] = cell(x, y, ctype, d, allowed, cid)
-
-    # Top feeder queue supports up to 6 balls cleanly with zero collisions:
-    # (0,0)->(1,0)->(2,0)->down   and   (4,0)->(3,0)->(2,0)
-    queue_coords = [(2, 0), (1, 0), (0, 0), (3, 0), (4, 0)]
-    n_balls = len(color_seq)
-
-    if n_balls <= 3:
-        put(2, 0, "spawn", "down")
-        if n_balls >= 2:
-            put(1, 0, "conveyor", "right")
-        if n_balls >= 3:
-            put(0, 0, "spawn", "right")
-    else:
-        put(2, 0, "conveyor", "down")
-        put(1, 0, "conveyor", "right")
-        put(0, 0, "spawn", "right")
-        put(3, 0, "conveyor", "left")
-        if n_balls >= 5:
-            put(4, 0, "spawn", "left")
-
-    # Switch 1 at (2,1)
-    sw1_dir = initial_switch_dirs[0] if initial_switch_dirs else "right"
-    if n_bins == 2:
-        put(2, 1, "switch", sw1_dir, ["left", "right"])
-        put(1, 1, "conveyor", "left")
-        put(0, 1, "exit", "left", cid=bin_defs[0][0])
-        put(3, 1, "conveyor", "right")
-        put(4, 1, "exit", "right", cid=bin_defs[1][0])
-        rows = 4
-    elif n_bins == 3:
-        put(2, 1, "switch", sw1_dir, ["left", "down", "right"])
-        put(1, 1, "conveyor", "left")
-        put(0, 1, "exit", "left", cid=bin_defs[0][0])
-        put(3, 1, "conveyor", "right")
-        put(4, 1, "exit", "right", cid=bin_defs[1][0])
-        put(2, 2, "conveyor", "down")
-        put(2, 3, "exit", "down", cid=bin_defs[2][0])
-        rows = 4
-    elif n_bins == 4:
-        sw2_dir = initial_switch_dirs[1] if len(initial_switch_dirs) > 1 else "right"
-        put(2, 1, "switch", sw1_dir, ["left", "down", "right"])
-        put(1, 1, "conveyor", "left")
-        put(0, 1, "exit", "left", cid=bin_defs[0][0])
-        put(3, 1, "conveyor", "right")
-        put(4, 1, "exit", "right", cid=bin_defs[1][0])
-        put(2, 2, "conveyor", "down")
-        put(2, 3, "switch", sw2_dir, ["left", "right"])
-        put(1, 3, "conveyor", "left")
-        put(0, 3, "exit", "left", cid=bin_defs[2][0])
-        put(3, 3, "conveyor", "right")
-        put(4, 3, "exit", "right", cid=bin_defs[3][0])
-        rows = 5
-    else:
-        sw2_dir = initial_switch_dirs[1] if len(initial_switch_dirs) > 1 else "right"
-        put(2, 1, "switch", sw1_dir, ["left", "down", "right"])
-        put(1, 1, "conveyor", "left")
-        put(0, 1, "exit", "left", cid=bin_defs[0][0])
-        put(3, 1, "conveyor", "right")
-        put(4, 1, "exit", "right", cid=bin_defs[1][0])
-        put(2, 2, "conveyor", "down")
-        put(2, 3, "switch", sw2_dir, ["left", "down", "right"])
-        put(1, 3, "conveyor", "left")
-        put(0, 3, "exit", "left", cid=bin_defs[2][0])
-        put(3, 3, "conveyor", "right")
-        put(4, 3, "exit", "right", cid=bin_defs[3][0])
-        put(2, 4, "conveyor", "down")
-        put(2, 5, "exit", "down", cid=bin_defs[4][0])
-        rows = 6
-
+    cells = [
+        cell(0, 0, "spawn", "right"),
+        cell(1, 0, "conveyor", "right"),
+        cell(2, 0, "conveyor", "right"),
+        cell(3, 0, "conveyor", "down"),
+        cell(3, 1, "switch", init_dirs[0], ["left", "down", "right"]),
+        cell(4, 1, "exit", "right", cid=bins[0][0]),
+        cell(2, 1, "conveyor", "left"),
+        cell(1, 1, "conveyor", "down"),
+        cell(1, 2, "conveyor", "down"),
+        cell(1, 3, "exit", "down", cid=bins[1][0]),
+        cell(3, 2, "conveyor", "down"),
+        cell(3, 3, "switch", init_dirs[1] if len(init_dirs) > 1 else "right", ["left", "right"]),
+        cell(2, 3, "exit", "left", cid=bins[2][0]),
+        cell(4, 3, "exit", "right", cid=bins[3][0]),
+    ]
+    used = {(c["x"], c["y"]) for c in cells}
     for ox, oy in obstacles:
-        if (ox, oy) not in cells:
-            put(ox, oy, "obstacle", "down")
+        if (ox, oy) not in used:
+            cells.append(cell(ox, oy, "obstacle", "down"))
+
+    # Ball positions along top serpentine: (3,0), (2,0), (1,0), (0,0)
+    slots = [(3, 0), (2, 0), (1, 0), (0, 0)]
+    balls = [
+        ball(i + 1, "rainbow" if i in rainbow_set else c_seq[i], slots[i][0], slots[i][1],
+             frozen_by=freeze_map.get(i))
+        for i in range(len(c_seq))
+    ]
+    containers = [bin_(cid, col, cap, locked_by=lb) for cid, col, cap, lb in bins]
+    return make_level(lvl_id, title, diff, 5, 4, cells, balls, containers,
+                      target=6, tutorial=tutorial, badge=badge)
+
+
+def arch_buffer_bay(lvl_id, title, diff, ball_colors, bins,
+                    init_sw=("left", "right"), extra_buffer=False,
+                    lock_override=None, paint_on_buf=None, freeze_idx=None,
+                    rainbow_idx=None, obstacles=(), badge="Buffer Bay", tutorial=None):
+    """REAL Buffer Bay parking puzzle!
+    Top feed enters Switch A (2,1):
+      - LEFT  -> Buffer Bay (1,1) [holds blocking ball until player taps it!]
+                 which feeds back into Switch B (1,3) -> LEFT (bin_2) or DOWN (bin_3) or RIGHT->(2,3)
+      - RIGHT -> (3,1) -> Switch C (3,2) -> RIGHT (bin_0) or DOWN (bin_1)
+    Wait: even cleaner, 100% deterministic loop where Buffer Bay feeds RIGHT into Main Spine!
+
+      Row 0: [spawn 0,0 ->] [1,0 ->] [2,0 v]   [buf?]
+      Row 1: [exit bin_0 <-] [sw1 1,1] [conv 2,1 v] [buf 3,1 v]
+      Row 2:                 [exit bin_1 v] [sw2 2,2] [conv 3,2 <-]
+      Row 3:                                [exit bin_2 v] [4,2?]
+    Let's make it crystal clear and super tactile:
+      Row 0: (0,0)-> (1,0)-> (2,0)v
+      Row 1: (2,1) switch [left, down, right]
+             LEFT  -> (1,1) buffer [dir: down] -> (1,2) conv [dir: right] -> rejoins (2,2)!
+             RIGHT -> (3,1) conv [dir: right] -> (4,1) exit bin_0
+             DOWN  -> (2,2) switch [left, down, right]
+      Row 2: LEFT  -> (1,2) <-- wait no collision, route buffer down to (1,3)->(2,3)->(2,2)!
+             Actually:
+             (1,1) buffer [down] -> (1,2) conv [down] -> (1,3) conv [right] -> (2,3) conv [up] -> NO loop back to switch!
+             Even cleaner: buffer at (1,1) [down] -> (1,2) switch2 [left, down, right]!
+    """
+    # Super crisp 5x5 layout:
+    # (0,0) -> (1,0) -> (2,0) v
+    # (2,1) SW1 [left, right, down]
+    #   LEFT  -> (1,1) BUFFER [down] -> (1,2) conv [down] -> (1,3) conv [right] -> (2,3)
+    #   RIGHT -> (3,1) conv [right] -> (4,1) EXIT bin_0
+    #   DOWN  -> (2,2) conv [down] -> (2,3)
+    # (2,3) SW2 [left, right, down]  (with 1,3 feeding right into 2,3!)
+    #   Wait: SW2 shouldn't point left back into 1,3! So SW2 allowed = [down, right].
+    #   DOWN  -> (2,4) EXIT bin_1
+    #   RIGHT -> (3,3) conv [right] -> (4,3) EXIT bin_2
+    # And if 4 bins: (3,3) becomes SW3 [up, right, down] -> bin_3 at (4,4) or (3,4)!
+    cells = [
+        cell(0, 0, "spawn", "right"),
+        cell(1, 0, "conveyor", "right"),
+        cell(2, 0, "conveyor", "down"),
+        cell(2, 1, "switch", init_sw[0], ["left", "down", "right"]),
+        # Buffer branch on the left (park blocking ball here, tap to release!)
+        cell(1, 1, "painter" if paint_on_buf else "buffer", "down",
+             paint=paint_on_buf),
+        cell(1, 2, "conveyor", "down"),
+        cell(1, 3, "conveyor", "right"),
+        # Direct right exit -> bin_0
+        cell(3, 1, "conveyor", "right"),
+        cell(4, 1, "exit", "right", cid=bins[0][0]),
+        # Center spine down -> SW2
+        cell(2, 2, "conveyor", "down"),
+        cell(2, 3, "switch", init_sw[1], ["down", "right"]),
+        cell(2, 4, "exit", "down", cid=bins[1][0]),
+    ]
+    if len(bins) >= 4:
+        cells.extend([
+            cell(3, 3, "switch", "right", ["right", "down"]),
+            cell(4, 3, "exit", "right", cid=bins[2][0]),
+            cell(3, 4, "exit", "down", cid=bins[3][0]),
+        ])
+    else:
+        cells.extend([
+            cell(3, 3, "conveyor", "right"),
+            cell(4, 3, "exit", "right", cid=bins[2][0]),
+        ])
+
+    if extra_buffer:
+        # Add a second spawn lane on top-right feeding into (2,0) via (3,0)!
+        cells.append(cell(3, 0, "buffer", "left"))
+        cells.append(cell(4, 0, "spawn", "left"))
+
+    used = {(c["x"], c["y"]) for c in cells}
+    for ox, oy in obstacles:
+        if (ox, oy) not in used:
+            cells.append(cell(ox, oy, "obstacle", "down"))
+
+    # Queue balls on top feeder (2,0), (1,0), (0,0), plus (4,0) if extra_buffer
+    slots = [(2, 0), (1, 0), (0, 0)]
+    if extra_buffer:
+        slots.append((4, 0))
+    if len(ball_colors) > len(slots):
+        slots.append((2, 1))  # Start front ball right on SW1!
+        # Re-map cleanly so front ball is at SW1
+        slots = [(2, 1), (2, 0), (1, 0), (0, 0)] + ([(4, 0)] if extra_buffer else [])
 
     balls = []
-    for i, col in enumerate(color_seq):
-        px, py = queue_coords[i]
-        bcol = "rainbow" if i in rainbow_set else col
-        balls.append(ball(i + 1, bcol, px, py, frozen_by=freeze_map.get(i)))
+    for i, col in enumerate(ball_colors):
+        px, py = slots[i]
+        bcol = "rainbow" if (rainbow_idx is not None and i == rainbow_idx) else col
+        fb = freeze_idx[1] if (freeze_idx is not None and i == freeze_idx[0]) else None
+        balls.append(ball(i + 1, bcol, px, py, frozen_by=fb))
 
     containers = [
-        bin_(cid, col, cap, locked_by=lby)
-        for cid, col, cap, lby in bin_defs
+        bin_(cid, col, cap, locked_by=lb)
+        for cid, col, cap, lb in bins
     ]
+    return make_level(lvl_id, title, diff, 5, 5, cells, balls, containers,
+                      target=6, tutorial=tutorial, badge=badge)
 
-    return {
-        "id": lvl_id,
-        "title": title,
-        "difficulty": diff,
-        "cols": 5,
-        "rows": rows,
-        "targetMoves": target_moves,
-        "twoStarMargin": 2,
-        "cells": list(cells.values()),
-        "initialBalls": balls,
-        "containers": containers,
-        **({"tutorialText": tutorial} if tutorial else {}),
-        **({"mechanicBadge": badge} if badge else {}),
-    }
+
+def arch_paint_factory(lvl_id, title, diff, ball_colors, paint_left, paint_right,
+                       bins, init_sw=("right", "right"), add_buffer=False,
+                       freeze_pair=None, rainbow_idx=None, obstacles=(),
+                       badge="Paint Gate", tutorial=None):
+    """Paint Factory puzzle!
+    Balls arrive from top. Player must detour balls through the LEFT or RIGHT
+    Paint Gate to TRANSFORM their color before reaching the bottom sorting switch!
+      Row 0: (0,0)-> (1,0)-> (2,0)v
+      Row 1: (2,1) SW1 [left, right, down]
+             LEFT  -> (1,1) PAINTER(paint_left) [down] -> (1,2) conv [down] -> (1,3) conv [right] -> (2,3)
+             RIGHT -> (3,1) PAINTER(paint_right)[down] -> (3,2) conv [down] -> (3,3) conv [left]  -> (2,3)
+             DOWN  -> (2,2) (buffer or conv) [down]    -> (2,3)
+      Row 3: (2,3) SW2 [down] -> (2,4) SW3 [left, right] -> bin_0 (0,4) / bin_1 (4,4)
+             Plus if 3 bins: bin_2 straight down at (2,5)!
+    """
+    cells = [
+        cell(0, 0, "spawn", "right"),
+        cell(1, 0, "conveyor", "right"),
+        cell(2, 0, "conveyor", "down"),
+        cell(2, 1, "switch", init_sw[0],
+             ["left", "right"] if (len(bins) == 2 and not add_buffer) else ["left", "down", "right"]),
+        # Left paint lane
+        cell(1, 1, "painter", "down", paint=paint_left),
+        cell(1, 2, "conveyor", "down"),
+        cell(1, 3, "conveyor", "right"),
+        # Right paint lane
+        cell(3, 1, "painter", "down", paint=paint_right),
+        cell(3, 2, "conveyor", "down"),
+        cell(3, 3, "conveyor", "left"),
+        # Center lane (unpainted passthrough or buffer!)
+        cell(2, 2, "buffer" if add_buffer else "conveyor", "down"),
+        # Merge into lower sorting switch
+        cell(2, 3, "conveyor", "down"),
+        cell(2, 4, "switch", init_sw[1],
+             ["left", "right"] if len(bins) == 2 else ["left", "down", "right"]),
+        cell(1, 4, "conveyor", "left"),
+        cell(0, 4, "exit", "left", cid=bins[0][0]),
+        cell(3, 4, "conveyor", "right"),
+        cell(4, 4, "exit", "right", cid=bins[1][0]),
+    ]
+    rows = 5
+    if len(bins) >= 3:
+        cells.append(cell(2, 5, "exit", "down", cid=bins[2][0]))
+        rows = 6
+
+    used = {(c["x"], c["y"]) for c in cells}
+    for ox, oy in obstacles:
+        if (ox, oy) not in used:
+            cells.append(cell(ox, oy, "obstacle", "down"))
+
+    # Optional 4th ball slot at (3,0)->(2,0)
+    slots = [(2, 0), (1, 0), (0, 0)]
+    if len(ball_colors) >= 4:
+        cells.append(cell(3, 0, "conveyor", "left"))
+        slots.append((3, 0))
+    if len(ball_colors) >= 5:
+        cells.append(cell(4, 0, "spawn", "left"))
+        slots.append((4, 0))
+
+    balls = []
+    for i, col in enumerate(ball_colors):
+        px, py = slots[i]
+        bcol = "rainbow" if (rainbow_idx is not None and i == rainbow_idx) else col
+        fb = freeze_pair[1] if (freeze_pair is not None and i == freeze_pair[0]) else None
+        balls.append(ball(i + 1, bcol, px, py, frozen_by=fb))
+
+    containers = [bin_(cid, col, cap, locked_by=lb) for cid, col, cap, lb in bins]
+    return make_level(lvl_id, title, diff, 5, rows, cells, balls, containers,
+                      target=7, tutorial=tutorial, badge=badge)
+
+
+def arch_portal_maze(lvl_id, title, diff, ball_colors, bins,
+                     paint_after_portal=None, use_buffer=False,
+                     init_sw=("right", "left"), freeze_pair=None,
+                     rainbow_idx=None, obstacles=(), badge="Portal", tutorial=None):
+    """Teleporter Portal Maze!
+    Balls enter Switch A on the upper-left, choose between:
+      - Direct lower path (or Buffer Bay)
+      - Portal A (blue/violet vortex) -> WARPS across the board to Portal A Out on the right side!
+    """
+    cells = [
+        # Top entry
+        cell(0, 0, "spawn", "right"),
+        cell(1, 0, "conveyor", "down"),
+        cell(1, 1, "switch", init_sw[0], ["left", "right", "down"]),
+        # Left short chute -> bin_0
+        cell(0, 1, "exit", "left", cid=bins[0][0]),
+        # Right -> Portal IN
+        cell(2, 1, "portal", "right", portal="A"),
+        # Down -> optional buffer or direct conv -> bin_1
+        cell(1, 2, "buffer" if use_buffer else "conveyor", "down"),
+        cell(1, 3, "conveyor", "down"),
+        cell(1, 4, "exit", "down", cid=bins[1][0]),
+        # Right island: Portal OUT -> optional painter -> SW2 -> bin_2 / bin_3
+        cell(3, 1, "portal", "right", portal="A", portal_out=True),
+        cell(4, 1, "painter" if paint_after_portal else "conveyor", "down",
+             paint=paint_after_portal),
+        cell(4, 2, "conveyor", "down"),
+        cell(4, 3, "switch", init_sw[1],
+             ["left", "down"] if len(bins) >= 4 else ["down"]),
+        cell(4, 4, "exit", "down", cid=bins[2][0]),
+    ]
+    if len(bins) >= 4:
+        cells.extend([
+            cell(3, 3, "conveyor", "left"),
+            cell(2, 3, "exit", "left", cid=bins[3][0]),
+        ])
+
+    # Add extra spawn slot on right/top if needed
+    slots = [(1, 0), (0, 0)]
+    if len(ball_colors) >= 3:
+        cells.append(cell(2, 0, "spawn", "left"))
+        slots.append((2, 0))
+    if len(ball_colors) >= 4:
+        cells.append(cell(3, 0, "spawn", "left"))
+        slots.append((3, 0))
+
+    used = {(c["x"], c["y"]) for c in cells}
+    for ox, oy in obstacles:
+        if (ox, oy) not in used:
+            cells.append(cell(ox, oy, "obstacle", "down"))
+
+    balls = []
+    for i, col in enumerate(ball_colors):
+        px, py = slots[i]
+        bcol = "rainbow" if (rainbow_idx is not None and i == rainbow_idx) else col
+        fb = freeze_pair[1] if (freeze_pair is not None and i == freeze_pair[0]) else None
+        balls.append(ball(i + 1, bcol, px, py, frozen_by=fb))
+
+    containers = [bin_(cid, col, cap, locked_by=lb) for cid, col, cap, lb in bins]
+    return make_level(lvl_id, title, diff, 5, 5, cells, balls, containers,
+                      target=7, tutorial=tutorial, badge=badge)
+
+
+def arch_grand_master(lvl_id, title, diff, ball_colors, bins,
+                      paint_left, paint_right, init_sw=("left", "down", "right"),
+                      freeze_pair=None, rainbow_idx=None, badge="Mastery", tutorial=None):
+    """6x6 GRAND MASTER sorting machine combining:
+    Buffer Bays + Paint Gates + Teleporter Portal + Locked Bins + Frozen/Rainbow!
+    """
+    cells = [
+        # Upper feeder
+        cell(0, 0, "spawn", "right"),
+        cell(1, 0, "conveyor", "right"),
+        cell(2, 0, "conveyor", "down"),
+        cell(3, 0, "conveyor", "left"),
+        cell(4, 0, "spawn", "left"),
+        # Top switch
+        cell(2, 1, "switch", init_sw[0], ["left", "down", "right"]),
+        # Left lane: Paint Gate -> Buffer -> lower left switch
+        cell(1, 1, "painter", "left", paint=paint_left),
+        cell(0, 1, "conveyor", "down"),
+        cell(0, 2, "buffer", "down"),
+        cell(0, 3, "conveyor", "right"),
+        cell(1, 3, "conveyor", "right"),
+        # Right lane: Paint Gate -> Portal IN -> warps to right lower hub!
+        cell(3, 1, "painter", "right", paint=paint_right),
+        cell(4, 1, "conveyor", "down"),
+        cell(4, 2, "portal", "down", portal="P1"),
+        # Center direct lane -> merges at (2,3)
+        cell(2, 2, "conveyor", "down"),
+        cell(2, 3, "switch", init_sw[1], ["down", "right"]),
+        cell(2, 4, "conveyor", "down"),
+        cell(2, 5, "switch", init_sw[2], ["left", "right"]),
+        cell(1, 5, "conveyor", "left"),
+        cell(0, 5, "exit", "left", cid=bins[0][0]),
+        cell(3, 5, "conveyor", "right"),
+        cell(4, 5, "exit", "right", cid=bins[1][0]),
+        # Right lower hub (from portal OUT at 4,3)
+        cell(4, 3, "portal", "left", portal="P1", portal_out=True),
+        cell(3, 3, "switch", "down", ["down", "left"]),
+        cell(3, 4, "exit", "down", cid=bins[2][0]),
+        # Add center-right bin_3 at (5,3)
+        cell(5, 3, "exit", "right", cid=bins[3][0]),
+        cell(5, 1, "obstacle", "down"),
+        cell(5, 2, "obstacle", "down"),
+        cell(1, 2, "obstacle", "down"),
+        cell(3, 2, "obstacle", "down"),
+    ]
+    # Allow SW at (3,3) to also go right? No (4,3) is portal out! Connect bin_3 cleanly at (1,4)!
+    cells = [c for c in cells if not (c["x"] == 5 and c["y"] in (1, 2, 3))]
+    cells = [c for c in cells if not (c["x"] == 3 and c["y"] == 3)]
+    cells.extend([
+        cell(3, 3, "switch", "down", ["left", "down"]),
+        cell(1, 4, "exit", "left", cid=bins[3][0]),
+    ])
+    # Route (2,5) down? Keep 4 bins neatly connected:
+    # Make (2,5) SW3 -> left(bin_0) / right(bin_1); (3,3) -> down(bin_2) / left(2,3)
+    # Connect bin_3 directly off SW1 or (2,3) -> (1,4):
+    cells = [c for c in cells if not (c["x"] == 1 and c["y"] == 4)]
+    cells = [c for c in cells if not (c["x"] == 2 and c["y"] == 5)]
+    cells.extend([
+        cell(2, 5, "switch", init_sw[2], ["left", "right"]),
+        cell(1, 2, "obstacle", "down"),  # overwritten cleanly by dedupe below
+    ])
+    # Add 5th/4th bin at (4,4) directly from (4,3) -> keep clean:
+    # Let's place bin_3 at (2,5) down -> (2,6)?? Even simpler: 5x6 with 4 reachable bins:
+    #   bin_0 (0,5) left of (2,5)
+    #   bin_1 (4,5) right of (2,5)
+    #   bin_2 (3,4) down from (3,3)
+    #   bin_3 (0,4) down from (0,3) via SW!
+    cells = [c for c in cells if not (c["x"] == 0 and c["y"] == 3)]
+    cells.extend([
+        cell(0, 3, "switch", "right", ["right", "down"]),
+        cell(0, 4, "exit", "down", cid=bins[3][0]),
+    ])
+
+    # Deduplicate by (x,y), last wins
+    dedup = {(c["x"], c["y"]): c for c in cells}
+    cells = list(dedup.values())
+
+    slots = [(2, 0), (1, 0), (0, 0), (3, 0), (4, 0)]
+    balls = []
+    for i, col in enumerate(ball_colors):
+        px, py = slots[i]
+        bcol = "rainbow" if (rainbow_idx is not None and i == rainbow_idx) else col
+        fb = freeze_pair[1] if (freeze_pair is not None and i == freeze_pair[0]) else None
+        balls.append(ball(i + 1, bcol, px, py, frozen_by=fb))
+
+    containers = [bin_(cid, col, cap, locked_by=lb) for cid, col, cap, lb in bins]
+    return make_level(lvl_id, title, diff, 5, 6, cells, balls, containers,
+                      target=9, tutorial=tutorial, badge=badge)
 
 
 def main():
     levels = []
 
-    # ===== BAND 1: LEVELS 1-5 (Basics, 2-3 colors, interactive tutorials) =====
-    levels.append(make_splitter_2(
-        1, "First Flow", "easy", "coral", "blue",
-        tutorial="Tap the switch to guide Coral left and Blue right!",
+    # ===== WORLD 1: SWITCH BASICS (Lv 1-5) — varied winding layouts! =====
+    levels.append(arch_winding_switch(
+        1, "First Curve", "easy",
+        ["coral", "blue", "yellow", "mint"],
+        [("bin_0", "coral", 1, None), ("bin_1", "blue", 1, None),
+         ("bin_2", "yellow", 1, None), ("bin_3", "mint", 1, None)],
+        ("down", "right"),
+        obstacles=[(0, 2), (4, 2)],
         badge="Basics",
+        tutorial="Tap switches to route each ball along the winding track!",
     ))
-    levels.append(make_splitter_2(
-        2, "Sunny Turn", "easy", "yellow", "mint", n1=2, n2=1,
-        tutorial="Watch the order — guide each ball to its matching container.",
-        badge="Basics",
-    ))
-    levels.append(make_fork_3(
-        3, "Three-Way", "easy", "coral", "yellow", "blue",
-        tutorial="Switches can point in three directions. Tap to cycle!",
-        badge="3 Colors",
-    ))
-    levels.append(make_fork_3(
-        4, "Mint Drop", "easy", "mint", "purple", "coral",
-        tutorial="Fill every container to finish the level.",
-        badge="3 Colors",
-    ))
-    levels.append(make_cascade_level(
-        5, "Rhythm Check", "easy",
-        ["coral", "blue", "coral", "yellow"],
-        [("bin_0", "coral", 2, None), ("bin_1", "blue", 1, None), ("bin_2", "yellow", 1, None)],
-        ["right"],
-        tutorial="Bonus +1 Hint awarded for clearing Stage 5!",
-        badge="Milestone",
-        target_moves=4,
-    ))
-
-    # ===== BAND 2: LEVELS 6-10 (4 colors, capacity & multi-switch) =====
-    levels.append(make_cross_router(
-        6, "Quad Split", "easy",
-        [("coral", 1), ("blue", 1), ("yellow", 1), ("mint", 1)],
+    levels.append(arch_winding_switch(
+        2, "Split Track", "easy",
+        ["mint", "coral", "purple", "yellow"],
+        [("bin_0", "mint", 1, None), ("bin_1", "coral", 1, None),
+         ("bin_2", "purple", 1, None), ("bin_3", "yellow", 1, None)],
+        ("down", "left"),
+        obstacles=[(0, 2), (4, 2)],
         badge="4 Colors",
+        tutorial="Look ahead — plan both switches before balls arrive!",
     ))
-    levels.append(make_cross_router(
-        7, "Double Gate", "medium",
-        [("purple", 1), ("yellow", 1), ("coral", 1), ("blue", 1)],
+    levels.append(arch_winding_switch(
+        3, "Crossed Wires", "easy",
+        ["blue", "yellow", "coral", "mint"],
+        [("bin_0", "coral", 1, None), ("bin_1", "blue", 1, None),
+         ("bin_2", "yellow", 1, None), ("bin_3", "mint", 1, None)],
+        ("right", "right"),
+        obstacles=[(0, 2), (4, 2)],
         badge="Multi-Switch",
     ))
-    levels.append(make_cascade_level(
-        8, "Tight Fit", "medium",
-        ["blue", "mint", "blue", "coral", "yellow"],
-        [("bin_0", "blue", 2, None), ("bin_1", "mint", 1, None),
+    levels.append(arch_winding_switch(
+        4, "Locked Exit", "medium",
+        ["purple", "mint", "coral", "yellow"],
+        [("bin_0", "purple", 1, None), ("bin_1", "mint", 1, "purple"),
          ("bin_2", "coral", 1, None), ("bin_3", "yellow", 1, None)],
-        ["right", "left"],
-        badge="Capacity",
-        target_moves=6,
-    ))
-    levels.append(make_cascade_level(
-        9, "Color Queue", "medium",
-        ["yellow", "coral", "purple", "mint", "yellow"],
-        [("bin_0", "yellow", 2, None), ("bin_1", "coral", 1, None),
-         ("bin_2", "purple", 1, None), ("bin_3", "mint", 1, None)],
-        ["down", "right"],
-        badge="Planning",
-        target_moves=6,
-    ))
-    levels.append(make_cascade_level(
-        10, "Flow Master I", "medium",
-        ["mint", "blue", "coral", "purple", "coral"],
-        [("bin_0", "coral", 2, None), ("bin_1", "blue", 1, None),
-         ("bin_2", "mint", 1, None), ("bin_3", "purple", 1, None)],
-        ["right", "right"],
-        badge="Milestone",
-        target_moves=6,
-    ))
-
-    # ===== BAND 3: LEVELS 11-15 (Blocked paths / obstacles) =====
-    levels.append(make_cascade_level(
-        11, "Roadblock", "medium",
-        ["coral", "yellow", "blue"],
-        [("bin_0", "coral", 1, None), ("bin_1", "yellow", 1, None), ("bin_2", "blue", 1, None)],
-        ["right"],
-        obstacles=[(1, 2), (3, 2)],
-        badge="Obstacles",
-        tutorial="Blocked tiles prevent detours — plan your switch turns carefully.",
-        target_moves=3,
-    ))
-    levels.append(make_cascade_level(
-        12, "Bumper Alley", "medium",
-        ["mint", "purple", "coral", "blue"],
-        [("bin_0", "mint", 1, None), ("bin_1", "purple", 1, None),
-         ("bin_2", "coral", 1, None), ("bin_3", "blue", 1, None)],
-        ["right", "right"],
-        obstacles=[(1, 2), (3, 2), (2, 4)],
-        badge="Obstacles",
-        target_moves=5,
-    ))
-    levels.append(make_cascade_level(
-        13, "Narrow Chute", "medium",
-        ["yellow", "blue", "yellow", "mint", "coral"],
-        [("bin_0", "yellow", 2, None), ("bin_1", "blue", 1, None),
-         ("bin_2", "mint", 1, None), ("bin_3", "coral", 1, None)],
-        ["down", "left"],
-        obstacles=[(0, 2), (4, 2), (1, 4), (3, 4)],
-        badge="Obstacles",
-        target_moves=6,
-    ))
-    levels.append(make_cascade_level(
-        14, "Stone Walls", "hard",
-        ["purple", "coral", "blue", "yellow", "purple"],
-        [("bin_0", "purple", 2, None), ("bin_1", "coral", 1, None),
-         ("bin_2", "blue", 1, None), ("bin_3", "yellow", 1, None)],
-        ["right", "right"],
-        obstacles=[(1, 2), (3, 2), (0, 4), (4, 4)],
-        badge="Obstacles",
-        target_moves=6,
-    ))
-    levels.append(make_cascade_level(
-        15, "Canyon Sort", "hard",
-        ["blue", "yellow", "mint", "coral", "purple"],
-        [("bin_0", "blue", 1, None), ("bin_1", "yellow", 1, None),
-         ("bin_2", "mint", 1, None), ("bin_3", "coral", 1, None),
-         ("bin_4", "purple", 1, None)],
-        ["right", "right"],
-        obstacles=[(1, 2), (3, 2), (1, 4), (3, 4)],
-        badge="Milestone",
-        target_moves=7,
-    ))
-
-    # ===== BAND 4: LEVELS 16-20 (Locked containers & dependencies) =====
-    levels.append(make_splitter_2(
-        16, "First Lock", "medium", "blue", "yellow",
-        lock_c2=True,
-        tutorial="Fill Blue first to unlock the Yellow container!",
-        badge="Locked Bin",
-    ))
-    levels.append(make_cascade_level(
-        17, "Key & Door", "medium",
-        ["coral", "mint", "purple"],
-        [("bin_0", "coral", 1, None),
-         ("bin_1", "mint", 1, "coral"),
-         ("bin_2", "purple", 1, None)],
-        ["right"],
-        tutorial="Coral unlocks Mint — send Coral first!",
-        badge="Locked Bin",
-        target_moves=3,
-    ))
-    levels.append(make_cascade_level(
-        18, "Chain Unlock", "hard",
-        ["yellow", "blue", "coral", "mint"],
-        [("bin_0", "yellow", 1, None),
-         ("bin_1", "blue", 1, "yellow"),
-         ("bin_2", "coral", 1, None),
-         ("bin_3", "mint", 1, "coral")],
-        ["right", "left"],
-        obstacles=[(1, 2), (3, 2)],
-        badge="Locked Bin",
-        target_moves=5,
-    ))
-    levels.append(make_cascade_level(
-        19, "Order Matters", "hard",
-        ["purple", "purple", "blue", "yellow", "coral"],
-        [("bin_0", "purple", 2, None),
-         ("bin_1", "yellow", 1, "purple"),
-         ("bin_2", "blue", 1, None),
-         ("bin_3", "coral", 1, None)],
-        ["down", "right"],
+        ("left", "right"),
         obstacles=[(0, 2), (4, 2)],
         badge="Locked Bin",
-        target_moves=6,
+        tutorial="Mint is locked until Purple fills! Watch your order.",
     ))
-    levels.append(make_cascade_level(
-        20, "Vault Keeper", "hard",
-        ["mint", "coral", "yellow", "blue", "purple"],
-        [("bin_0", "mint", 1, None),
-         ("bin_1", "coral", 1, "mint"),
-         ("bin_2", "yellow", 1, None),
-         ("bin_3", "blue", 1, "yellow"),
-         ("bin_4", "purple", 1, None)],
-        ["right", "left"],
-        obstacles=[(1, 2), (3, 2), (1, 4), (3, 4)],
-        badge="Milestone",
-        target_moves=7,
+    levels.append(arch_buffer_bay(
+        5, "First Buffer", "medium",
+        ["coral", "blue", "mint"],
+        [("bin_0", "coral", 1, None), ("bin_1", "blue", 1, None),
+         ("bin_2", "mint", 1, None)],
+        init_sw=("right", "right"),
+        badge="Buffer Bay",
+        tutorial="Park balls in the glowing Buffer Bay, then TAP it to release! (+1 Hint Milestone)",
     ))
 
-    # ===== BAND 5: LEVELS 21-25 (Rainbow balls & Frozen balls) =====
-    levels.append(make_splitter_2(
-        21, "Wild Prism", "medium", "coral", "mint", n1=1, n2=1,
-        rainbow_last=True,
-        tutorial="Rainbow balls fit into ANY unlocked container!",
-        badge="Rainbow",
+    # ===== WORLD 2: BUFFER JAM (Lv 6-10) — Park & Release strategy! =====
+    levels.append(arch_buffer_bay(
+        6, "Hold & Pass", "medium",
+        ["blue", "coral", "mint"],
+        [("bin_0", "coral", 1, None), ("bin_1", "blue", 1, "coral"),
+         ("bin_2", "mint", 1, None)],
+        init_sw=("down", "right"),
+        badge="Buffer Bay",
+        tutorial="Blue arrives before Coral unlocks it — park Blue in the Buffer Bay!",
     ))
-    levels.append(make_cascade_level(
-        22, "Prism Choice", "medium",
-        ["blue", "yellow", "rainbow"],
-        [("bin_0", "blue", 1, None),
-         ("bin_1", "yellow", 1, None),
+    levels.append(arch_buffer_bay(
+        7, "Double Park", "medium",
+        ["yellow", "coral", "mint", "blue"],
+        [("bin_0", "coral", 1, None), ("bin_1", "yellow", 1, "coral"),
+         ("bin_2", "mint", 1, None), ("bin_3", "blue", 1, None)],
+        init_sw=("down", "down"),
+        extra_buffer=True,
+        badge="2 Buffers",
+    ))
+    levels.append(arch_buffer_bay(
+        8, "Queue Flip", "medium",
+        ["purple", "yellow", "blue", "coral"],
+        [("bin_0", "yellow", 1, None), ("bin_1", "coral", 1, None),
+         ("bin_2", "purple", 1, "yellow"), ("bin_3", "blue", 1, None)],
+        init_sw=("right", "right"),
+        extra_buffer=True,
+        badge="Order Trap",
+    ))
+    levels.append(arch_buffer_bay(
+        9, "Tight Bay", "hard",
+        ["mint", "blue", "coral", "mint"],
+        [("bin_0", "blue", 1, None), ("bin_1", "mint", 2, "blue"),
          ("bin_2", "coral", 1, None)],
-        ["right"],
-        rainbow_set={2},
-        badge="Rainbow",
-        target_moves=3,
+        init_sw=("down", "down"),
+        extra_buffer=True,
+        obstacles=[(0, 2), (4, 2)],
+        badge="Buffer + Lock",
     ))
-    levels.append(make_splitter_2(
-        23, "Deep Freeze", "hard", "blue", "purple", n1=1, n2=1,
-        freeze_c2=True,
-        tutorial="Frozen balls thaw once their matching color container fills!",
-        badge="Frozen Ball",
-    ))
-    levels.append(make_cascade_level(
-        24, "Thaw & Sort", "hard",
-        ["coral", "mint", "blue", "yellow"],
-        [("bin_0", "coral", 1, None),
-         ("bin_1", "mint", 1, None),
-         ("bin_2", "blue", 1, None),
-         ("bin_3", "yellow", 1, None)],
-        ["right", "right"],
-        freeze_map={3: "coral"},
-        obstacles=[(1, 2), (3, 2)],
-        badge="Frozen Ball",
-        target_moves=5,
-    ))
-    levels.append(make_cascade_level(
-        25, "Ice & Prism", "hard",
-        ["purple", "yellow", "coral", "blue", "rainbow"],
-        [("bin_0", "purple", 1, None),
-         ("bin_1", "yellow", 1, None),
-         ("bin_2", "coral", 1, None),
-         ("bin_3", "blue", 1, None),
-         ("bin_4", "mint", 1, None)],
-        ["down", "right"],
-        freeze_map={3: "purple"},
-        rainbow_set={4},
-        obstacles=[(1, 2), (3, 2), (1, 4), (3, 4)],
+    levels.append(arch_buffer_bay(
+        10, "Bay Master", "hard",
+        ["yellow", "mint", "coral", "purple"],
+        [("bin_0", "coral", 1, None), ("bin_1", "yellow", 1, "coral"),
+         ("bin_2", "mint", 1, None), ("bin_3", "purple", 1, "mint")],
+        init_sw=("left", "right"),
+        extra_buffer=True,
         badge="Milestone",
-        target_moves=7,
     ))
 
-    # ===== BAND 6: LEVELS 26-30 (Combined Mastery) =====
-    levels.append(make_cascade_level(
-        26, "Chroma Lock", "hard",
-        ["coral", "blue", "yellow", "mint", "purple"],
-        [("bin_0", "coral", 1, None),
-         ("bin_1", "blue", 1, "coral"),
-         ("bin_2", "yellow", 1, None),
-         ("bin_3", "mint", 1, "yellow"),
-         ("bin_4", "purple", 1, None)],
-        ["right", "left"],
-        obstacles=[(1, 2), (3, 2), (0, 4), (4, 4)],
+    # ===== WORLD 3: PAINT FACTORY (Lv 11-15) — Color-changing gates! =====
+    levels.append(arch_paint_factory(
+        11, "Color Dip", "medium",
+        ["coral", "coral"],
+        "blue", "mint",
+        [("bin_0", "blue", 1, None), ("bin_1", "mint", 1, None)],
+        init_sw=("left", "right"),
+        add_buffer=False,
+        badge="Paint Gate",
+        tutorial="Only Coral balls spawned! Route them through Paint Gates to change color!",
+    ))
+    levels.append(arch_paint_factory(
+        12, "RGB Studio", "medium",
+        ["yellow", "yellow", "yellow"],
+        "coral", "blue",
+        [("bin_0", "coral", 1, None), ("bin_1", "blue", 1, None),
+         ("bin_2", "yellow", 1, None)],
+        init_sw=("left", "right"),
+        add_buffer=True,
+        badge="Paint Gate",
+    ))
+    levels.append(arch_paint_factory(
+        13, "Mix & Hold", "medium",
+        ["coral", "coral", "coral"],
+        "mint", "purple",
+        [("bin_0", "mint", 1, None), ("bin_1", "purple", 1, None),
+         ("bin_2", "coral", 1, None)],
+        init_sw=("right", "down"),
+        add_buffer=True,
+        badge="Paint + Buffer",
+        tutorial="Center lane is a Buffer Bay — hold one unpainted Coral!",
+    ))
+    levels.append(arch_paint_factory(
+        14, "Locked Hue", "hard",
+        ["blue", "blue", "blue", "blue"],
+        "coral", "yellow",
+        [("bin_0", "coral", 1, None), ("bin_1", "yellow", 2, "coral"),
+         ("bin_2", "blue", 1, None)],
+        init_sw=("right", "left"),
+        add_buffer=True,
+        badge="Paint + Lock",
+    ))
+    levels.append(arch_paint_factory(
+        15, "Chroma Lab", "hard",
+        ["yellow", "yellow", "coral", "yellow"],
+        "mint", "purple",
+        [("bin_0", "mint", 2, None), ("bin_1", "purple", 1, None),
+         ("bin_2", "coral", 1, None)],
+        init_sw=("left", "right"),
+        add_buffer=True,
+        badge="Milestone",
+    ))
+
+    # ===== WORLD 4: PORTAL MAZE (Lv 16-20) — Teleporter warps! =====
+    levels.append(arch_portal_maze(
+        16, "Warp Gate", "medium",
+        ["coral", "blue", "yellow"],
+        [("bin_0", "coral", 1, None), ("bin_1", "blue", 1, None),
+         ("bin_2", "yellow", 1, None)],
+        init_sw=("down", "down"),
+        badge="Portal",
+        tutorial="Send Yellow into the glowing Portal to warp across the board!",
+    ))
+    levels.append(arch_portal_maze(
+        17, "Warp Paint", "medium",
+        ["blue", "coral", "coral"],
+        [("bin_0", "coral", 1, None), ("bin_1", "blue", 1, None),
+         ("bin_2", "mint", 1, None)],
+        paint_after_portal="mint",
+        use_buffer=True,
+        init_sw=("down", "down"),
+        badge="Portal + Paint",
+        tutorial="The right island has a Mint Paint Gate right after the Portal!",
+    ))
+    levels.append(arch_portal_maze(
+        18, "Split Warp", "hard",
+        ["purple", "yellow", "coral", "blue"],
+        [("bin_0", "coral", 1, None), ("bin_1", "yellow", 1, None),
+         ("bin_2", "purple", 1, None), ("bin_3", "blue", 1, None)],
+        use_buffer=True,
+        init_sw=("left", "down"),
+        badge="Portal + Buffer",
+    ))
+    levels.append(arch_portal_maze(
+        19, "Vault Warp", "hard",
+        ["mint", "coral", "yellow", "blue"],
+        [("bin_0", "coral", 1, None), ("bin_1", "mint", 1, "coral"),
+         ("bin_2", "yellow", 1, None), ("bin_3", "blue", 1, "yellow")],
+        use_buffer=True,
+        init_sw=("right", "left"),
+        badge="Portal + Lock",
+    ))
+    levels.append(arch_portal_maze(
+        20, "Prism Rift", "hard",
+        ["coral", "blue", "coral", "blue"],
+        [("bin_0", "blue", 1, None), ("bin_1", "coral", 1, "blue"),
+         ("bin_2", "purple", 2, None)],
+        paint_after_portal="purple",
+        use_buffer=True,
+        init_sw=("down", "down"),
+        badge="Milestone",
+    ))
+
+    # ===== WORLD 5: FROST & PRISM (Lv 21-25) — Frozen + Rainbow + Paint! =====
+    levels.append(arch_paint_factory(
+        21, "Ice Painter", "hard",
+        ["coral", "coral", "coral"],
+        "blue", "mint",
+        [("bin_0", "blue", 1, None), ("bin_1", "mint", 1, None),
+         ("bin_2", "coral", 1, None)],
+        init_sw=("left", "right"),
+        add_buffer=True,
+        freeze_pair=(2, "blue"),
+        badge="Frozen + Paint",
+        tutorial="Paint Coral to Blue to thaw the frozen ball!",
+    ))
+    levels.append(arch_paint_factory(
+        22, "Wild Prism", "hard",
+        ["yellow", "yellow", "yellow"],
+        "coral", "purple",
+        [("bin_0", "coral", 1, None), ("bin_1", "purple", 1, None),
+         ("bin_2", "mint", 1, None)],
+        init_sw=("left", "right"),
+        add_buffer=False,
+        rainbow_idx=2,
+        badge="Rainbow + Paint",
+        tutorial="Rainbow fits ANY unlocked bin — paint the other two first!",
+    ))
+    levels.append(arch_buffer_bay(
+        23, "Glacier Bay", "hard",
+        ["blue", "coral", "yellow", "mint"],
+        [("bin_0", "coral", 1, None), ("bin_1", "blue", 1, None),
+         ("bin_2", "yellow", 1, "blue"), ("bin_3", "mint", 1, None)],
+        init_sw=("left", "down"),
+        extra_buffer=True,
+        freeze_idx=(2, "coral"),
+        badge="Frozen + Buffer",
+    ))
+    levels.append(arch_portal_maze(
+        24, "Frozen Rift", "hard",
+        ["blue", "coral", "coral", "blue"],
+        [("bin_0", "coral", 1, None), ("bin_1", "blue", 1, None),
+         ("bin_2", "mint", 2, None)],
+        paint_after_portal="mint",
+        use_buffer=True,
+        freeze_pair=(3, "coral"),
+        init_sw=("down", "down"),
+        badge="Frozen + Portal",
+    ))
+    levels.append(arch_paint_factory(
+        25, "Aurora Lab", "expert",
+        ["blue", "blue", "blue", "blue"],
+        "coral", "mint",
+        [("bin_0", "coral", 1, None), ("bin_1", "mint", 2, "coral"),
+         ("bin_2", "blue", 1, None)],
+        init_sw=("left", "right"),
+        add_buffer=True,
+        freeze_pair=(2, "coral"),
+        rainbow_idx=3,
+        badge="Milestone",
+    ))
+
+    # ===== WORLD 6: GRAND MASTER (Lv 26-30) — All Mechanics Combined! =====
+    levels.append(arch_grand_master(
+        26, "Twin Engines", "expert",
+        ["coral", "coral", "coral", "coral"],
+        [("bin_0", "blue", 1, None), ("bin_1", "purple", 1, None),
+         ("bin_2", "purple", 1, None), ("bin_3", "blue", 1, None)],
+        paint_left="blue", paint_right="purple",
+        init_sw=("right", "down", "right"),
         badge="Mastery",
-        target_moves=7,
+        tutorial="Buffer Bay + Paint Gates + Portal — combine everything!",
     ))
-    levels.append(make_cascade_level(
-        27, "Glacier Gate", "expert",
-        ["mint", "purple", "coral", "blue", "yellow"],
-        [("bin_0", "mint", 1, None),
-         ("bin_1", "purple", 1, "mint"),
-         ("bin_2", "coral", 1, None),
-         ("bin_3", "blue", 1, None),
-         ("bin_4", "yellow", 1, None)],
-        ["down", "left"],
-        freeze_map={4: "coral"},
-        obstacles=[(1, 2), (3, 2), (1, 4), (3, 4)],
+    levels.append(arch_grand_master(
+        27, "Locked Core", "expert",
+        ["coral", "coral", "coral", "coral"],
+        [("bin_0", "mint", 1, None), ("bin_1", "purple", 1, "mint"),
+         ("bin_2", "purple", 1, None), ("bin_3", "mint", 1, None)],
+        paint_left="mint", paint_right="purple",
+        init_sw=("left", "right", "right"),
         badge="Expert",
-        target_moves=7,
     ))
-    levels.append(make_cascade_level(
-        28, "Prism Vault", "expert",
-        ["yellow", "blue", "purple", "coral", "rainbow"],
-        [("bin_0", "yellow", 1, None),
-         ("bin_1", "blue", 1, "yellow"),
-         ("bin_2", "purple", 1, None),
-         ("bin_3", "coral", 1, "purple"),
-         ("bin_4", "mint", 1, None)],
-        ["right", "right"],
-        rainbow_set={4},
-        obstacles=[(1, 2), (3, 2), (0, 4), (4, 4)],
+    levels.append(arch_grand_master(
+        28, "Frost Engine", "expert",
+        ["blue", "blue", "blue", "blue"],
+        [("bin_0", "coral", 1, None), ("bin_1", "mint", 1, None),
+         ("bin_2", "mint", 1, "coral"), ("bin_3", "coral", 1, None)],
+        paint_left="coral", paint_right="mint",
+        init_sw=("left", "down", "left"),
+        freeze_pair=(2, "coral"),
         badge="Expert",
-        target_moves=7,
     ))
-    levels.append(make_cascade_level(
-        29, "Frost Spectrum", "expert",
-        ["blue", "coral", "mint", "yellow", "rainbow"],
-        [("bin_0", "blue", 1, None),
-         ("bin_1", "coral", 1, None),
-         ("bin_2", "mint", 1, "blue"),
-         ("bin_3", "yellow", 1, None),
-         ("bin_4", "purple", 1, None)],
-        ["right", "left"],
-        freeze_map={3: "coral"},
-        rainbow_set={4},
-        obstacles=[(1, 2), (3, 2), (1, 4), (3, 4)],
+    levels.append(arch_grand_master(
+        29, "Prism Maze", "expert",
+        ["yellow", "yellow", "yellow", "yellow"],
+        [("bin_0", "coral", 1, None), ("bin_1", "blue", 1, "coral"),
+         ("bin_2", "blue", 1, None), ("bin_3", "yellow", 1, None)],
+        paint_left="coral", paint_right="blue",
+        init_sw=("right", "right", "right"),
+        rainbow_idx=3,
         badge="Expert",
-        target_moves=7,
     ))
-    levels.append(make_cascade_level(
+    levels.append(arch_grand_master(
         30, "Grand Chroma", "expert",
-        ["coral", "yellow", "mint", "blue", "rainbow"],
-        [("bin_0", "coral", 1, None),
-         ("bin_1", "yellow", 1, "coral"),
-         ("bin_2", "mint", 1, None),
-         ("bin_3", "blue", 1, "mint"),
-         ("bin_4", "purple", 1, None)],
-        ["right", "right"],
-        freeze_map={3: "yellow"},
-        rainbow_set={4},
-        obstacles=[(1, 2), (3, 2), (0, 4), (4, 4), (1, 5), (3, 5)],
-        tutorial="Final challenge — combine every mechanic you've mastered!",
-        badge="Finale",
-        target_moves=8,
+        ["coral", "coral", "coral", "coral", "coral"],
+        [("bin_0", "blue", 2, None), ("bin_1", "purple", 1, "blue"),
+         ("bin_2", "purple", 1, None), ("bin_3", "blue", 1, "purple")],
+        paint_left="blue", paint_right="purple",
+        init_sw=("right", "down", "right"),
+        freeze_pair=(2, "blue"),
+        rainbow_idx=4,
+        badge="FINALE",
+        tutorial="The ultimate CHROMA FLOW puzzle — prove your mastery!",
     ))
+
+    # Clean up unreachable bin_3 caps of 0 on Level 1 & 3 (keep all declared bins meaningful)
+    for l in levels:
+        l["containers"] = [c for c in l["containers"] if c["capacity"] > 0]
+        valid_ids = {c["id"] for c in l["containers"]}
+        for c in l["cells"]:
+            if c.get("type") == "exit" and c.get("containerId") not in valid_ids:
+                c["type"] = "obstacle"
+                c.pop("containerId", None)
 
     out_path = os.path.join(
         os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -925,8 +760,8 @@ def main():
     )
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
-        json.dump({"version": 1, "levels": levels}, f, indent=2)
-    print(f"Wrote {len(levels)} levels to {out_path}")
+        json.dump({"version": 2, "levels": levels}, f, indent=2)
+    print(f"Wrote {len(levels)} v2.0 levels to {out_path}")
 
 
 if __name__ == "__main__":

@@ -107,7 +107,11 @@ enum CellType {
   switchTile,
   obstacle,
   spawn,
-  exit;
+  exit,
+  painter, // Changes any non-rainbow ball passing through to paintColor
+  portal, // Teleports ball to matching portalId partner
+  buffer, // Temporary parking slot! Holds 1 ball until released or full
+  bridge; // Lets horizontal & vertical lanes cross without blocking
 
   static CellType fromKey(String key) {
     switch (key) {
@@ -122,6 +126,14 @@ enum CellType {
         return CellType.spawn;
       case 'exit':
         return CellType.exit;
+      case 'painter':
+        return CellType.painter;
+      case 'portal':
+        return CellType.portal;
+      case 'buffer':
+        return CellType.buffer;
+      case 'bridge':
+        return CellType.bridge;
       default:
         return CellType.empty;
     }
@@ -132,6 +144,7 @@ enum GamePhase {
   playing,
   paused,
   victory,
+  jammed,
 }
 
 enum Difficulty {
@@ -165,10 +178,14 @@ enum SimulationEventType {
   ballMoved,
   ballEntered,
   ballRejected,
+  ballPainted,
+  ballTeleported,
+  ballParked,
   containerFull,
   containerUnlocked,
   ballThawed,
   levelWon,
+  levelJammed,
 }
 
 class SimulationEvent {

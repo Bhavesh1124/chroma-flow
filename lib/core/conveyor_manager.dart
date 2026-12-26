@@ -7,6 +7,7 @@ class ConveyorManager {
   final int rows;
   final Map<String, GridCell> _cells = {};
   final Map<String, Direction> switchDirs = {};
+  final Map<String, GridCell> _portalOuts = {};
 
   ConveyorManager(LevelData level)
       : cols = level.cols,
@@ -15,6 +16,11 @@ class ConveyorManager {
       _cells[cell.coordKey] = cell;
       if (cell.type == CellType.switchTile) {
         switchDirs[cell.coordKey] = cell.dir;
+      }
+      if (cell.type == CellType.portal &&
+          cell.portalId != null &&
+          cell.isPortalOut) {
+        _portalOuts[cell.portalId!] = cell;
       }
     }
   }
@@ -29,6 +35,12 @@ class ConveyorManager {
 
   Iterable<GridCell> get switchCells =>
       _cells.values.where((c) => c.type == CellType.switchTile);
+
+  Iterable<GridCell> get bufferCells =>
+      _cells.values.where((c) => c.type == CellType.buffer);
+
+  GridCell? portalExitFor(String? portalId) =>
+      portalId != null ? _portalOuts[portalId] : null;
 
   Direction? directionAt(int x, int y) {
     final cell = cellAt(x, y);
@@ -83,6 +95,14 @@ class ConveyorManager {
       Map<String, Direction>.from(switchDirs);
 
   (int, int)? nextCell(int x, int y) {
+    final cell = cellAt(x, y);
+    if (cell == null || !cell.isWalkable) return null;
+    // Teleporter input warps directly to its paired exit portal
+    if (cell.type == CellType.portal && !cell.isPortalOut) {
+      final out = portalExitFor(cell.portalId);
+      if (out != null) return (out.x, out.y);
+      return null;
+    }
     final dir = directionAt(x, y);
     if (dir == null) return null;
     final nx = x + dir.dx;

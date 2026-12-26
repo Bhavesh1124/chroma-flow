@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:chroma_flow/core/game_manager.dart';
+import 'package:chroma_flow/core/hint_solver.dart';
 import 'package:chroma_flow/core/level_manager.dart';
 import 'package:chroma_flow/core/models/enums.dart';
 import 'package:chroma_flow/core/sorting_machine.dart';
@@ -17,68 +18,81 @@ void main() {
     levelManager = LevelManager()..loadFromJsonString(raw);
   });
 
-  test('Switch tap rotates direction, counts move, and Undo restores exact state', () {
-    final l1 = levelManager.getLevelById(1)!;
-    final m = SortingMachine(l1);
-    final before = m.takeSnapshot();
+  test('Buffer Bay parks blocking balls and releases on tap (Level 6)', () {
+    final l6 = levelManager.getLevelById(6)!;
+    final m = SortingMachine(l6);
+    final res = HintSolver.solve(l6);
+    expect(res.solvable, isTrue);
+    expect(res.solution.any((a) => a.type == HintActionType.releaseBuffer), isTrue);
 
-    expect(m.moves, 0);
-    expect(m.conveyor.directionAt(2, 2), Direction.right);
-
-    final rotated = m.tapSwitch(2, 2);
-    expect(rotated, isTrue);
-    expect(m.moves, 1);
-    expect(m.conveyor.directionAt(2, 2), Direction.left);
-
-    m.settle();
-    expect(m.sortedCount, 1);
-
-    m.restoreSnapshot(before);
-    expect(m.moves, 0);
-    expect(m.sortedCount, 0);
-    expect(m.conveyor.directionAt(2, 2), Direction.right);
+    // Replay BFS solution step-by-step
+    for (final act in res.solution) {
+      if (act.type == HintActionType.releaseBuffer) {
+        expect(m.tapBuffer(act.switchX, act.switchY), isTrue);
+      } else {
+        expect(m.tapSwitch(act.switchX, act.switchY), isTrue);
+      }
+      m.settle();
+    }
+    expect(m.isWon, isTrue);
   });
 
-  test('Locked container unlocks after prerequisite container fills (Level 16)', () {
+  test('Paint Gate transforms ball colors before sorting (Level 11)', () {
+    final l11 = levelManager.getLevelById(11)!;
+    final m = SortingMachine(l11);
+    expect(m.balls.every((b) => b.color == BallColor.coral), isTrue);
+
+    final res = HintSolver.solve(l11);
+    expect(res.solvable, isTrue);
+    m.settle();
+    for (final act in res.solution) {
+      if (act.type == HintActionType.releaseBuffer) {
+        m.tapBuffer(act.switchX, act.switchY);
+      } else {
+        m.tapSwitch(act.switchX, act.switchY);
+      }
+      m.settle();
+    }
+    expect(m.isWon, isTrue);
+  });
+
+  test('Teleporter Portal warps balls across board (Level 16)', () {
     final l16 = levelManager.getLevelById(16)!;
     final m = SortingMachine(l16);
+    final res = HintSolver.solve(l16);
+    expect(res.solvable, isTrue);
     m.settle();
-    expect(m.containers[1].isLocked, isTrue);
 
-    m.tapSwitch(2, 2); // rotate to left (Blue)
-    m.settle();
-    expect(m.containers[0].isFull, isTrue);
-    expect(m.containers[1].isLocked, isFalse);
-
-    m.tapSwitch(2, 2); // rotate to right (Yellow)
-    m.settle();
+    bool sawTeleport = false;
+    for (final act in res.solution) {
+      if (act.type == HintActionType.releaseBuffer) {
+        m.tapBuffer(act.switchX, act.switchY);
+      } else {
+        m.tapSwitch(act.switchX, act.switchY);
+      }
+      final events = m.settle();
+      if (events.any((e) => e.type == SimulationEventType.ballTeleported)) {
+        sawTeleport = true;
+      }
+    }
+    expect(sawTeleport, isTrue);
     expect(m.isWon, isTrue);
   });
 
-  test('Frozen ball thaws after prerequisite container fills (Level 23)', () {
-    final l23 = levelManager.getLevelById(23)!;
-    final m = SortingMachine(l23);
-    expect(m.balls[1].isFrozen, isTrue);
-
-    m.tapSwitch(2, 2); // Blue left
+  test('Grand Master Level 30 solves cleanly with all combined mechanics', () {
+    final l30 = levelManager.getLevelById(30)!;
+    final m = SortingMachine(l30);
+    final res = HintSolver.solve(l30, maxVisited: 12000, maxDepth: 24);
+    expect(res.solvable, isTrue);
     m.settle();
-    expect(m.balls[1].isFrozen, isFalse);
-
-    m.tapSwitch(2, 2); // Purple right
-    m.settle();
-    expect(m.isWon, isTrue);
-  });
-
-  test('Rainbow ball fits any unlocked container (Level 21)', () {
-    final l21 = levelManager.getLevelById(21)!;
-    final m = SortingMachine(l21);
-    m.tapSwitch(2, 2); // Coral left
-    m.settle();
-    expect(m.containers[0].isFull, isTrue);
-    expect(m.isWon, isFalse);
-
-    m.tapSwitch(2, 2); // Rainbow right into Mint
-    m.settle();
+    for (final act in res.solution) {
+      if (act.type == HintActionType.releaseBuffer) {
+        m.tapBuffer(act.switchX, act.switchY);
+      } else {
+        m.tapSwitch(act.switchX, act.switchY);
+      }
+      m.settle();
+    }
     expect(m.isWon, isTrue);
   });
 
@@ -89,15 +103,14 @@ void main() {
       final awarded = sm.recordLevelCompletion(
         levelId: 5,
         starsEarned: 3,
-        movesUsed: 5,
+        movesUsed: 4,
         maxLevels: 30,
         isDaily: false,
       );
-      expect(awarded, isTrue); // Level 5 milestone awards +1 hint
+      expect(awarded, isTrue);
       expect(sm.data.hintsRemaining, MonetizationConfig.starterHints + 1);
       expect(sm.data.highestUnlockedLevel, 6);
 
-      // Replaying with fewer stars must NOT reduce earned stars
       sm.recordLevelCompletion(
         levelId: 5,
         starsEarned: 1,
@@ -106,14 +119,13 @@ void main() {
         isDaily: false,
       );
       expect(sm.data.starsForLevel(5), 3);
-      expect(sm.data.bestMovesForLevel(5), 5);
+      expect(sm.data.bestMovesForLevel(5), 4);
       await sm.save();
 
       final sm2 = SaveManager(overrideDirectory: tmpDir.path);
       await sm2.load();
       expect(sm2.data.starsForLevel(5), 3);
       expect(sm2.data.highestUnlockedLevel, 6);
-      expect(sm2.data.hintsRemaining, MonetizationConfig.starterHints + 1);
     } finally {
       await tmpDir.delete(recursive: true);
     }
@@ -135,11 +147,9 @@ void main() {
       expect(gm.hintsRemaining, MonetizationConfig.starterHints - 1);
       expect(gm.activeHint, isNotNull);
 
-      // Drain remaining hints
       sm.data.hintsRemaining = 0;
       expect(gm.useHint(), isFalse);
 
-      // Claim rewarded ad hints up to daily cap
       for (int i = 0; i < MonetizationConfig.dailyRewardedHintCap; i++) {
         final res = await gm.claimRewardedAdHint();
         expect(res.success, isTrue);

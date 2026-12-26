@@ -5,13 +5,20 @@ import 'models/game_snapshot.dart';
 import 'models/level_data.dart';
 import 'sorting_machine.dart';
 
+enum HintActionType {
+  rotateSwitch,
+  releaseBuffer,
+}
+
 class HintAction {
+  final HintActionType type;
   final int switchX;
   final int switchY;
   final Direction recommendedDir;
   final int estimatedMovesToWin;
 
   const HintAction({
+    this.type = HintActionType.rotateSwitch,
     required this.switchX,
     required this.switchY,
     required this.recommendedDir,
@@ -45,33 +52,32 @@ class _SearchNode {
 class HintSolver {
   static String _stateKey(SortingMachine machine) {
     final buf = StringBuffer();
-    // Switch directions
     final switchKeys = machine.conveyor.switchDirs.keys.toList()..sort();
     for (final k in switchKeys) {
       buf.write('$k:${machine.conveyor.switchDirs[k]!.index};');
     }
     buf.write('|');
-    // Ball positions and states
     final sortedBalls = machine.balls.toList()
       ..sort((a, b) => a.id.compareTo(b.id));
     for (final b in sortedBalls) {
-      buf.write('${b.id}:${b.sorted ? 'S' : '${b.x},${b.y}'}${b.isFrozen ? 'F' : ''};');
+      buf.write(
+        '${b.id}:${b.color.index}:${b.sorted ? 'S' : '${b.x},${b.y}'}${b.isFrozen ? 'F' : ''};',
+      );
     }
     buf.write('|');
-    // Container lock/fill counts
     for (final c in machine.containers) {
       buf.write('${c.id}:${c.filledBalls.length}${c.isLocked ? 'L' : ''};');
     }
     return buf.toString();
   }
 
-  /// Finds the shortest sequence of switch taps (with automatic settling)
+  /// Finds the shortest sequence of switch taps and buffer-bay releases
   /// to solve [level] from its initial state or from [fromSnapshot].
   static SolveResult solve(
     LevelData level, {
     GameSnapshot? fromSnapshot,
-    int maxVisited = 6000,
-    int maxDepth = 18,
+    int maxVisited = 10000,
+    int maxDepth = 24,
   }) {
     final initialMachine = SortingMachine(level);
     if (fromSnapshot != null) {
@@ -99,22 +105,57 @@ class HintSolver {
       final baseMachine = SortingMachine(level);
       baseMachine.restoreSnapshot(current.snapshot);
 
+      // Action 1: Rotate any switch tile
       for (final sw in baseMachine.conveyor.switchCells) {
         final validDirs = baseMachine.conveyor.validDirsForSwitch(sw);
         if (validDirs.length <= 1) continue;
 
         final testMachine = SortingMachine(level);
         testMachine.restoreSnapshot(current.snapshot);
-        final rotated = testMachine.tapSwitch(sw.x, sw.y);
-        if (!rotated) continue;
+        if (!testMachine.tapSwitch(sw.x, sw.y)) continue;
 
         final newDir = testMachine.conveyor.directionAt(sw.x, sw.y)!;
         testMachine.settle();
 
         final nextAction = HintAction(
+          type: HintActionType.rotateSwitch,
           switchX: sw.x,
           switchY: sw.y,
           recommendedDir: newDir,
+          estimatedMovesToWin: current.path.length + 1,
+        );
+        final newPath = [...current.path, nextAction];
+
+        if (testMachine.isWon) {
+          return SolveResult(
+            solvable: true,
+            minMoves: newPath.length,
+            solution: newPath,
+            visitedStates: visited.length,
+          );
+        }
+
+        final key = _stateKey(testMachine);
+        if (visited.add(key)) {
+          queue.add(_SearchNode(testMachine.takeSnapshot(), newPath));
+        }
+      }
+
+      // Action 2: Release any occupied Buffer Bay
+      for (final bufCell in baseMachine.conveyor.bufferCells) {
+        if (baseMachine.ballAt(bufCell.x, bufCell.y) == null) continue;
+
+        final testMachine = SortingMachine(level);
+        testMachine.restoreSnapshot(current.snapshot);
+        if (!testMachine.tapBuffer(bufCell.x, bufCell.y)) continue;
+
+        testMachine.settle();
+
+        final nextAction = HintAction(
+          type: HintActionType.releaseBuffer,
+          switchX: bufCell.x,
+          switchY: bufCell.y,
+          recommendedDir: bufCell.dir,
           estimatedMovesToWin: current.path.length + 1,
         );
         final newPath = [...current.path, nextAction];
@@ -143,17 +184,18 @@ class HintSolver {
     );
   }
 
-  /// Returns the single best next switch tap from the current live state.
+  /// Returns the single best next action (switch tap or buffer release).
   static HintAction? nextHint(SortingMachine machine) {
     final result = solve(
       machine.level,
       fromSnapshot: machine.takeSnapshot(),
-      maxVisited: 3500,
-      maxDepth: 14,
+      maxVisited: 5000,
+      maxDepth: 18,
     );
     if (!result.solvable || result.solution.isEmpty) return null;
     final first = result.solution.first;
     return HintAction(
+      type: first.type,
       switchX: first.switchX,
       switchY: first.switchY,
       recommendedDir: first.recommendedDir,

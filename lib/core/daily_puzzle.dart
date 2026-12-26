@@ -71,6 +71,11 @@ class DailyPuzzleGenerator {
                 dir: c.dir,
                 allowedDirs: List<Direction>.from(c.allowedDirs),
                 containerId: c.containerId,
+                paintColor:
+                    c.paintColor != null ? mapColor(c.paintColor!) : null,
+                portalId: c.portalId,
+                isPortalOut: c.isPortalOut,
+                label: c.label,
               ))
           .toList(),
       initialBalls: template.initialBalls

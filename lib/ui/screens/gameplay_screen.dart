@@ -67,7 +67,7 @@ class _GameplayScreenState extends State<GameplayScreen>
     final gx = ((details.localPosition.dx - origin.dx) / cs).floor();
     final gy = ((details.localPosition.dy - origin.dy) / cs).floor();
     if (!m.conveyor.isInBounds(gx, gy)) return;
-    widget.gameManager.tapSwitch(gx, gy);
+    widget.gameManager.tapTile(gx, gy);
   }
 
   @override
@@ -234,6 +234,7 @@ class _GameplayScreenState extends State<GameplayScreen>
                                   moveProgress: _moveAnim.value,
                                   pulsePhase: _pulseAnim.value,
                                   activeHint: gm.activeHint,
+                                  bursts: gm.bursts,
                                   colorBlindSymbols:
                                       gm.saveManager.data.colorBlindSymbols,
                                   reducedAnimations:

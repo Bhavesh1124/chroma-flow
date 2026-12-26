@@ -2,7 +2,7 @@ import 'enums.dart';
 
 class Ball {
   final int id;
-  final BallColor color;
+  BallColor color; // Can change when passing through a Paint Gate!
   int x;
   int y;
   int prevX;
@@ -10,6 +10,8 @@ class Ball {
   bool sorted;
   BallColor? frozenByColor; // Unfreezes when this color container becomes full
   bool rejectPulse;
+  bool paintFlash;
+  bool teleportFlash;
 
   Ball({
     required this.id,
@@ -21,6 +23,8 @@ class Ball {
     this.sorted = false,
     this.frozenByColor,
     this.rejectPulse = false,
+    this.paintFlash = false,
+    this.teleportFlash = false,
   })  : prevX = prevX ?? x,
         prevY = prevY ?? y;
 
@@ -37,6 +41,8 @@ class Ball {
         sorted: sorted,
         frozenByColor: frozenByColor,
         rejectPulse: rejectPulse,
+        paintFlash: paintFlash,
+        teleportFlash: teleportFlash,
       );
 
   Map<String, dynamic> toJson() => {

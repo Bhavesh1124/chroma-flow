@@ -10,6 +10,8 @@ class VictoryOverlay extends StatefulWidget {
   final int levelId;
   final bool isDaily;
   final int starsEarned;
+  final String rankTitle;
+  final int winStreak;
   final int movesUsed;
   final int targetMoves;
   final int? bestMoves;
@@ -26,6 +28,8 @@ class VictoryOverlay extends StatefulWidget {
     required this.levelId,
     required this.isDaily,
     required this.starsEarned,
+    this.rankTitle = 'CLEARED!',
+    this.winStreak = 0,
     required this.movesUsed,
     required this.targetMoves,
     this.bestMoves,
@@ -304,7 +308,7 @@ class _ConfettiPainter extends CustomPainter {
       ThemeManager.mint,
       ThemeManager.purple,
     ];
-    for (int i = 0; i < 36; i++) {
+    for (int i = 0; i < 60; i++) {
       final startX = size.width * (0.08 + 0.84 * rng.nextDouble());
       final speed = 0.6 + rng.nextDouble() * 0.8;
       final drift = (rng.nextDouble() - 0.5) * 60;
