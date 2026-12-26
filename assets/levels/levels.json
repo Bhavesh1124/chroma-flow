@@ -1,0 +1,4928 @@
+{
+  "version": 1,
+  "levels": [
+    {
+      "id": 1,
+      "title": "First Flow",
+      "difficulty": "easy",
+      "cols": 5,
+      "rows": 4,
+      "targetMoves": 2,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "spawn",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "coral",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": 2,
+          "color": "blue",
+          "x": 2,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "blue",
+          "capacity": 1
+        }
+      ],
+      "tutorialText": "Tap the switch to guide Coral left and Blue right!",
+      "mechanicBadge": "Basics"
+    },
+    {
+      "id": 2,
+      "title": "Sunny Turn",
+      "difficulty": "easy",
+      "cols": 5,
+      "rows": 4,
+      "targetMoves": 2,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 1,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "yellow",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": 2,
+          "color": "yellow",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "mint",
+          "x": 1,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "yellow",
+          "capacity": 2
+        },
+        {
+          "id": "bin_1",
+          "color": "mint",
+          "capacity": 1
+        }
+      ],
+      "tutorialText": "Watch the order \u2014 guide each ball to its matching container.",
+      "mechanicBadge": "Basics"
+    },
+    {
+      "id": 3,
+      "title": "Three-Way",
+      "difficulty": "easy",
+      "cols": 5,
+      "rows": 4,
+      "targetMoves": 3,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "spawn",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_l"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_r"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_d"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "coral",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "yellow",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "blue",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_l",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_d",
+          "color": "yellow",
+          "capacity": 1
+        },
+        {
+          "id": "bin_r",
+          "color": "blue",
+          "capacity": 1
+        }
+      ],
+      "tutorialText": "Switches can point in three directions. Tap to cycle!",
+      "mechanicBadge": "3 Colors"
+    },
+    {
+      "id": 4,
+      "title": "Mint Drop",
+      "difficulty": "easy",
+      "cols": 5,
+      "rows": 4,
+      "targetMoves": 3,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "spawn",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_l"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_r"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_d"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "mint",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "purple",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "coral",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_l",
+          "color": "mint",
+          "capacity": 1
+        },
+        {
+          "id": "bin_d",
+          "color": "purple",
+          "capacity": 1
+        },
+        {
+          "id": "bin_r",
+          "color": "coral",
+          "capacity": 1
+        }
+      ],
+      "tutorialText": "Fill every container to finish the level.",
+      "mechanicBadge": "3 Colors"
+    },
+    {
+      "id": 5,
+      "title": "Rhythm Check",
+      "difficulty": "easy",
+      "cols": 5,
+      "rows": 4,
+      "targetMoves": 5,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_2"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "coral",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "blue",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "coral",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "yellow",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "coral",
+          "capacity": 2
+        },
+        {
+          "id": "bin_1",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "yellow",
+          "capacity": 1
+        }
+      ],
+      "tutorialText": "Bonus +1 Hint awarded for clearing Stage 5!",
+      "mechanicBadge": "Milestone"
+    },
+    {
+      "id": 6,
+      "title": "Quad Split",
+      "difficulty": "easy",
+      "cols": 5,
+      "rows": 5,
+      "targetMoves": 7,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "coral",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "yellow",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "blue",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "mint",
+          "x": 1,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "yellow",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "mint",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "4 Colors"
+    },
+    {
+      "id": 7,
+      "title": "Double Gate",
+      "difficulty": "medium",
+      "cols": 5,
+      "rows": 5,
+      "targetMoves": 7,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "purple",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "coral",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "yellow",
+          "x": 4,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "blue",
+          "x": 1,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "purple",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "yellow",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "blue",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Multi-Switch"
+    },
+    {
+      "id": 8,
+      "title": "Tight Fit",
+      "difficulty": "medium",
+      "cols": 5,
+      "rows": 5,
+      "targetMoves": 6,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "left",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "blue",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "mint",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "blue",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "coral",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 5,
+          "color": "yellow",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "blue",
+          "capacity": 2
+        },
+        {
+          "id": "bin_1",
+          "color": "mint",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "yellow",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Capacity"
+    },
+    {
+      "id": 9,
+      "title": "Color Queue",
+      "difficulty": "medium",
+      "cols": 5,
+      "rows": 5,
+      "targetMoves": 10,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "down",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "yellow",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "coral",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "purple",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "mint",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 5,
+          "color": "yellow",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "yellow",
+          "capacity": 2
+        },
+        {
+          "id": "bin_1",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "purple",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "mint",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Planning"
+    },
+    {
+      "id": 10,
+      "title": "Flow Master I",
+      "difficulty": "medium",
+      "cols": 5,
+      "rows": 5,
+      "targetMoves": 9,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "mint",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "blue",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "coral",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "purple",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 5,
+          "color": "coral",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "coral",
+          "capacity": 2
+        },
+        {
+          "id": "bin_1",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "mint",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "purple",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Milestone"
+    },
+    {
+      "id": 11,
+      "title": "Roadblock",
+      "difficulty": "medium",
+      "cols": 5,
+      "rows": 4,
+      "targetMoves": 5,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "spawn",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "coral",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "yellow",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "blue",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "yellow",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "blue",
+          "capacity": 1
+        }
+      ],
+      "tutorialText": "Blocked tiles prevent detours \u2014 plan your switch turns carefully.",
+      "mechanicBadge": "Obstacles"
+    },
+    {
+      "id": 12,
+      "title": "Bumper Alley",
+      "difficulty": "medium",
+      "cols": 5,
+      "rows": 5,
+      "targetMoves": 7,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "mint",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "purple",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "coral",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "blue",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "mint",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "purple",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "blue",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Obstacles"
+    },
+    {
+      "id": 13,
+      "title": "Narrow Chute",
+      "difficulty": "medium",
+      "cols": 5,
+      "rows": 5,
+      "targetMoves": 7,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "down",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "left",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "yellow",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "blue",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "yellow",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "mint",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 5,
+          "color": "coral",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "yellow",
+          "capacity": 2
+        },
+        {
+          "id": "bin_1",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "mint",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "coral",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Obstacles"
+    },
+    {
+      "id": 14,
+      "title": "Stone Walls",
+      "difficulty": "hard",
+      "cols": 5,
+      "rows": 5,
+      "targetMoves": 9,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "purple",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "coral",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "blue",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "yellow",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 5,
+          "color": "purple",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "purple",
+          "capacity": 2
+        },
+        {
+          "id": "bin_1",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "yellow",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Obstacles"
+    },
+    {
+      "id": 15,
+      "title": "Canyon Sort",
+      "difficulty": "hard",
+      "cols": 5,
+      "rows": 6,
+      "targetMoves": 10,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_4"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "blue",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "yellow",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "mint",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "coral",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 5,
+          "color": "purple",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "yellow",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "mint",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_4",
+          "color": "purple",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Milestone"
+    },
+    {
+      "id": 16,
+      "title": "First Lock",
+      "difficulty": "medium",
+      "cols": 5,
+      "rows": 4,
+      "targetMoves": 2,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "spawn",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "blue",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": 2,
+          "color": "yellow",
+          "x": 2,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "yellow",
+          "capacity": 1,
+          "lockedByColor": "blue"
+        }
+      ],
+      "tutorialText": "Fill Blue first to unlock the Yellow container!",
+      "mechanicBadge": "Locked Bin"
+    },
+    {
+      "id": 17,
+      "title": "Key & Door",
+      "difficulty": "medium",
+      "cols": 5,
+      "rows": 4,
+      "targetMoves": 5,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "spawn",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_2"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "coral",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "mint",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "purple",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "mint",
+          "capacity": 1,
+          "lockedByColor": "coral"
+        },
+        {
+          "id": "bin_2",
+          "color": "purple",
+          "capacity": 1
+        }
+      ],
+      "tutorialText": "Coral unlocks Mint \u2014 send Coral first!",
+      "mechanicBadge": "Locked Bin"
+    },
+    {
+      "id": 18,
+      "title": "Chain Unlock",
+      "difficulty": "hard",
+      "cols": 5,
+      "rows": 5,
+      "targetMoves": 6,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "left",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "yellow",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "blue",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "coral",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "mint",
+          "x": 3,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "yellow",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "blue",
+          "capacity": 1,
+          "lockedByColor": "yellow"
+        },
+        {
+          "id": "bin_2",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "mint",
+          "capacity": 1,
+          "lockedByColor": "coral"
+        }
+      ],
+      "mechanicBadge": "Locked Bin"
+    },
+    {
+      "id": 19,
+      "title": "Order Matters",
+      "difficulty": "hard",
+      "cols": 5,
+      "rows": 5,
+      "targetMoves": 8,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "down",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "purple",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "purple",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "blue",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "yellow",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 5,
+          "color": "coral",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "purple",
+          "capacity": 2
+        },
+        {
+          "id": "bin_1",
+          "color": "yellow",
+          "capacity": 1,
+          "lockedByColor": "purple"
+        },
+        {
+          "id": "bin_2",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "coral",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Locked Bin"
+    },
+    {
+      "id": 20,
+      "title": "Vault Keeper",
+      "difficulty": "hard",
+      "cols": 5,
+      "rows": 6,
+      "targetMoves": 9,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "left",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_4"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "mint",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "coral",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "yellow",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "blue",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 5,
+          "color": "purple",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "mint",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "coral",
+          "capacity": 1,
+          "lockedByColor": "mint"
+        },
+        {
+          "id": "bin_2",
+          "color": "yellow",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "blue",
+          "capacity": 1,
+          "lockedByColor": "yellow"
+        },
+        {
+          "id": "bin_4",
+          "color": "purple",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Milestone"
+    },
+    {
+      "id": 21,
+      "title": "Wild Prism",
+      "difficulty": "medium",
+      "cols": 5,
+      "rows": 4,
+      "targetMoves": 2,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "spawn",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "coral",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": 2,
+          "color": "rainbow",
+          "x": 2,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "mint",
+          "capacity": 1
+        }
+      ],
+      "tutorialText": "Rainbow balls fit into ANY unlocked container!",
+      "mechanicBadge": "Rainbow"
+    },
+    {
+      "id": 22,
+      "title": "Prism Choice",
+      "difficulty": "medium",
+      "cols": 5,
+      "rows": 4,
+      "targetMoves": 5,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "spawn",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_2"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "blue",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "yellow",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "rainbow",
+          "x": 0,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "yellow",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "coral",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Rainbow"
+    },
+    {
+      "id": 23,
+      "title": "Deep Freeze",
+      "difficulty": "hard",
+      "cols": 5,
+      "rows": 4,
+      "targetMoves": 2,
+      "twoStarMargin": 2,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "spawn",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 2,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 2,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "blue",
+          "x": 2,
+          "y": 1
+        },
+        {
+          "id": 2,
+          "color": "purple",
+          "x": 2,
+          "y": 0,
+          "frozenByColor": "blue"
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "purple",
+          "capacity": 1
+        }
+      ],
+      "tutorialText": "Frozen balls thaw once their matching color container fills!",
+      "mechanicBadge": "Frozen Ball"
+    },
+    {
+      "id": 24,
+      "title": "Thaw & Sort",
+      "difficulty": "hard",
+      "cols": 5,
+      "rows": 5,
+      "targetMoves": 7,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "coral",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "mint",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "blue",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "yellow",
+          "x": 3,
+          "y": 0,
+          "frozenByColor": "coral"
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "mint",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "yellow",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Frozen Ball"
+    },
+    {
+      "id": 25,
+      "title": "Ice & Prism",
+      "difficulty": "hard",
+      "cols": 5,
+      "rows": 6,
+      "targetMoves": 11,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "down",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_4"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "purple",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "yellow",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "coral",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "blue",
+          "x": 3,
+          "y": 0,
+          "frozenByColor": "purple"
+        },
+        {
+          "id": 5,
+          "color": "rainbow",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "purple",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "yellow",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_4",
+          "color": "mint",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Milestone"
+    },
+    {
+      "id": 26,
+      "title": "Chroma Lock",
+      "difficulty": "hard",
+      "cols": 5,
+      "rows": 6,
+      "targetMoves": 9,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "left",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_4"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "coral",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "blue",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "yellow",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "mint",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 5,
+          "color": "purple",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "blue",
+          "capacity": 1,
+          "lockedByColor": "coral"
+        },
+        {
+          "id": "bin_2",
+          "color": "yellow",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "mint",
+          "capacity": 1,
+          "lockedByColor": "yellow"
+        },
+        {
+          "id": "bin_4",
+          "color": "purple",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Mastery"
+    },
+    {
+      "id": 27,
+      "title": "Glacier Gate",
+      "difficulty": "expert",
+      "cols": 5,
+      "rows": 6,
+      "targetMoves": 10,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "down",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "left",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_4"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "mint",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "purple",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "coral",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "blue",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 5,
+          "color": "yellow",
+          "x": 4,
+          "y": 0,
+          "frozenByColor": "coral"
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "mint",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "purple",
+          "capacity": 1,
+          "lockedByColor": "mint"
+        },
+        {
+          "id": "bin_2",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_4",
+          "color": "yellow",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Expert"
+    },
+    {
+      "id": 28,
+      "title": "Prism Vault",
+      "difficulty": "expert",
+      "cols": 5,
+      "rows": 6,
+      "targetMoves": 10,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_4"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "yellow",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "blue",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "purple",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "coral",
+          "x": 3,
+          "y": 0
+        },
+        {
+          "id": 5,
+          "color": "rainbow",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "yellow",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "blue",
+          "capacity": 1,
+          "lockedByColor": "yellow"
+        },
+        {
+          "id": "bin_2",
+          "color": "purple",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "coral",
+          "capacity": 1,
+          "lockedByColor": "purple"
+        },
+        {
+          "id": "bin_4",
+          "color": "mint",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Expert"
+    },
+    {
+      "id": 29,
+      "title": "Frost Spectrum",
+      "difficulty": "expert",
+      "cols": 5,
+      "rows": 6,
+      "targetMoves": 9,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "left",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_4"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "blue",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "coral",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "mint",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "yellow",
+          "x": 3,
+          "y": 0,
+          "frozenByColor": "coral"
+        },
+        {
+          "id": 5,
+          "color": "rainbow",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "blue",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_2",
+          "color": "mint",
+          "capacity": 1,
+          "lockedByColor": "blue"
+        },
+        {
+          "id": "bin_3",
+          "color": "yellow",
+          "capacity": 1
+        },
+        {
+          "id": "bin_4",
+          "color": "purple",
+          "capacity": 1
+        }
+      ],
+      "mechanicBadge": "Expert"
+    },
+    {
+      "id": 30,
+      "title": "Grand Chroma",
+      "difficulty": "expert",
+      "cols": 5,
+      "rows": 6,
+      "targetMoves": 10,
+      "twoStarMargin": 3,
+      "cells": [
+        {
+          "x": 2,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 0,
+          "y": 0,
+          "type": "spawn",
+          "dir": "right"
+        },
+        {
+          "x": 3,
+          "y": 0,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 4,
+          "y": 0,
+          "type": "spawn",
+          "dir": "left"
+        },
+        {
+          "x": 2,
+          "y": 1,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 1,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_0"
+        },
+        {
+          "x": 3,
+          "y": 1,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 1,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_1"
+        },
+        {
+          "x": 2,
+          "y": 2,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 3,
+          "type": "switch",
+          "dir": "right",
+          "allowedDirs": [
+            "left",
+            "down",
+            "right"
+          ]
+        },
+        {
+          "x": 1,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "left"
+        },
+        {
+          "x": 0,
+          "y": 3,
+          "type": "exit",
+          "dir": "left",
+          "containerId": "bin_2"
+        },
+        {
+          "x": 3,
+          "y": 3,
+          "type": "conveyor",
+          "dir": "right"
+        },
+        {
+          "x": 4,
+          "y": 3,
+          "type": "exit",
+          "dir": "right",
+          "containerId": "bin_3"
+        },
+        {
+          "x": 2,
+          "y": 4,
+          "type": "conveyor",
+          "dir": "down"
+        },
+        {
+          "x": 2,
+          "y": 5,
+          "type": "exit",
+          "dir": "down",
+          "containerId": "bin_4"
+        },
+        {
+          "x": 1,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 2,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 4,
+          "y": 4,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 1,
+          "y": 5,
+          "type": "obstacle",
+          "dir": "down"
+        },
+        {
+          "x": 3,
+          "y": 5,
+          "type": "obstacle",
+          "dir": "down"
+        }
+      ],
+      "initialBalls": [
+        {
+          "id": 1,
+          "color": "coral",
+          "x": 2,
+          "y": 0
+        },
+        {
+          "id": 2,
+          "color": "yellow",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": 3,
+          "color": "mint",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "id": 4,
+          "color": "blue",
+          "x": 3,
+          "y": 0,
+          "frozenByColor": "yellow"
+        },
+        {
+          "id": 5,
+          "color": "rainbow",
+          "x": 4,
+          "y": 0
+        }
+      ],
+      "containers": [
+        {
+          "id": "bin_0",
+          "color": "coral",
+          "capacity": 1
+        },
+        {
+          "id": "bin_1",
+          "color": "yellow",
+          "capacity": 1,
+          "lockedByColor": "coral"
+        },
+        {
+          "id": "bin_2",
+          "color": "mint",
+          "capacity": 1
+        },
+        {
+          "id": "bin_3",
+          "color": "blue",
+          "capacity": 1,
+          "lockedByColor": "mint"
+        },
+        {
+          "id": "bin_4",
+          "color": "purple",
+          "capacity": 1
+        }
+      ],
+      "tutorialText": "Final challenge \u2014 combine every mechanic you've mastered!",
+      "mechanicBadge": "Finale"
+    }
+  ]
+}
